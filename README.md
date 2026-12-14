@@ -127,6 +127,11 @@ Automated checks do not replace authenticated browser testing, live MySQL verifi
 | Learning planner and progress | [C1.1](docs/C1_1_LEARNING_PLANNER.md) · [C1.2](docs/C1_2_LESSON_PROGRESS.md) |
 | Quizzes and scoring | [C1.3](docs/C1_3_QUIZZES.md) · [C1.4](docs/C1_4_QUIZ_SCORING.md) |
 | Assignment feedback | [C1.5](docs/C1_5_ASSIGNMENT_FEEDBACK.md) |
+| Academic calendar | [C1.6](docs/C1_6_ACADEMIC_CALENDAR.md) |
+| Learning resources | [C1.7](docs/C1_7_LEARNING_RESOURCES.md) |
+| Course modules and learning paths | [C1.8](docs/C1_8_COURSE_MODULES.md) |
+| Notifications and reminders | [C1.9](docs/C1_9_LEARNING_NOTIFICATIONS.md) |
+| Integration and regression | [C1.10](docs/C1_10_INTEGRATION_ACCEPTANCE.md) |
 
 ## Security and privacy
 

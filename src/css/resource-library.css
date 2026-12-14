@@ -1,0 +1,7 @@
+/* C1.7: responsive resource index using the existing portal components. */
+.bl-resource-library .bl-res-filter{display:flex;align-items:flex-end;gap:.75rem;flex-wrap:wrap}
+.bl-resource-library .bl-res-filter .bl-field{flex:1 1 12rem;margin:0;min-width:0}
+.bl-resource-library .bl-resource-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.bl-resource-library .bl-resource-card{display:flex;flex-direction:column;gap:.25rem;overflow-wrap:anywhere}
+.bl-resource-library .bl-resource-card p{margin:.2rem 0}.bl-resource-library .bl-resource-card .bl-actions{margin-top:auto;padding-top:.75rem}
+@media(max-width:36rem){.bl-resource-library .bl-res-filter .bl-field{flex-basis:100%}.bl-resource-library .bl-res-filter .bl-button{flex:1 1 auto}}
