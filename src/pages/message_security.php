@@ -1,6 +1,7 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Http.php';
 require_once __DIR__ . '/course_security.php';
-function bl_msg_escape($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function bl_msg_escape($v): string { return bl_http_escape($v); }
 function bl_msg_page(string $role,bool $chat=false): string {
     return $role==='teacher' ? ($chat?'teacher_messaging.php':'teacher_message.php') : ($chat?'messaging.php':'message.php');
 }

@@ -1,7 +1,8 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Http.php';
 require_once __DIR__.'/auth_security.php';
-function bl_backend_e($v): string { return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
-function bl_backend_fail(int $status,string $message): void { http_response_code($status); exit($message); }
+function bl_backend_e($v): string { return bl_http_escape($v); }
+function bl_backend_fail(int $status, string $message): void { bl_http_abort($status, $message); }
 function bl_backend_image($v): string {
     if (!is_string($v) || str_contains($v,'\\') || str_starts_with($v,'//')) return 'pics/profile.webp';
     $check=str_starts_with($v,'../../src/images/')?substr($v,17):$v;

@@ -1,8 +1,7 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Http.php';
 require_once __DIR__ . '/message_security.php';
-function bl_announce_escape($value): string {
-    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
+function bl_announce_escape($value): string { return bl_http_escape($value); }
 function bl_announce_text($value, int $max): ?string {
     if (!is_string($value) || !preg_match('//u', $value) || str_contains($value, "\0")) return null;
     $value=trim($value);

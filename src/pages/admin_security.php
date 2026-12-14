@@ -1,7 +1,8 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Http.php';
 require_once __DIR__ . '/auth_security.php';
-function bl_admin_e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
-function bl_admin_abort(int $status,string $message): void { http_response_code($status); exit($message); }
+function bl_admin_e($v): string { return bl_http_escape($v); }
+function bl_admin_abort(int $status, string $message): void { bl_http_abort($status, $message); }
 function bl_admin_post(): void {
     if (($_SERVER['REQUEST_METHOD']??'')!=='POST') { header('Allow: POST'); bl_admin_abort(405,'POST required.'); }
     bl_auth_check_csrf();

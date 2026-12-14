@@ -6,3 +6,6 @@ RedirectMatch 403 "(?i)/storage(?:/|$)"
 # BlueLearn A1.5: block HTTP access to repository and private configuration
 RedirectMatch 403 "(?i)/(?:\.git|config|reports|error_logs|backups)(?:/|$)"
 RedirectMatch 403 "(?i)/(?:\.env(?:\.[^/]*)?|bluelearn_(?:phase_[^/]+|admin_password_reset[^/]*)\.py)$"
+
+# BlueLearn A1.6–A4: internal application and CLI modules
+RedirectMatch 403 "(?i)/(?:src/app|tests|scripts)(?:/|$)"

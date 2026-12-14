@@ -1,9 +1,8 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Http.php';
 require_once __DIR__ . '/auth_security.php';
 require_once __DIR__ . '/private_attachment_storage.php';
-function bl_course_abort(int $status, string $message): void {
-    http_response_code($status); exit($message);
-}
+function bl_course_abort(int $status, string $message): void { bl_http_abort($status, $message); }
 function bl_course_id($value): int {
     if ((!is_string($value) && !is_int($value)) || !preg_match('/^[1-9][0-9]{0,9}$/D', (string)$value) || (float)$value > 2147483647) {
         bl_course_abort(400, 'Invalid record ID.');
