@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 bl_auth_session();
@@ -78,7 +79,7 @@ $tasksResult = $stmt->get_result();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Progress Tracker</title>
-    <link rel="stylesheet" href="/bluelearnlms/home.css">
+    <link rel="stylesheet" href="../css/home.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -128,11 +129,13 @@ $tasksResult = $stmt->get_result();
             background-color: #2ecc71;
         }
     </style>
+<link rel="stylesheet" href="../css/b8-responsive.css">
+<script src="../js/b8-accessibility.js" defer></script>
 </head>
 <?php include("get_normalmode_colors.php"); include("getUserProfile.php"); include("getUsers.php");?>
-<body id="homebody">
+<body id="homebody" class="bl-b8-portal">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
-        <img class="menuBtn" onclick="displayMenu()" src="<?=$logo_location?>">
+        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_ui_brand_url('logo') ?>">
         <h1>BlueLearn</h1>
         <div style='text-align: right; width: inherit;'>
             <img src='<?= $location?>' alt='Profile' class='profileBtn' onclick="showProfileOptions()">
@@ -140,50 +143,50 @@ $tasksResult = $stmt->get_result();
     </div>
     <div class="mainContent">
         <div class="menuDiv" id="menuDivID" style="float: left;height: 100vh;">
-            <a href="/bluelearnlms/teacher_home.php" class="menuNav">
-                <img src="/bluelearnlms/pics/home_image.png" alt="dashboard" class="image_icon">
+            <a href="teacher_home.php" class="menuNav">
+                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
                 <p>Dashboard</p>
             </a>
             <!-- <a href="" class="menuNav">
-                <img src="/bluelearnlms/pics/history_icon.png" alt="History" class="image_icon">
+                <img src="../images/history_icon.png" alt="History" class="image_icon">
                 <p>History</p>
             </a> -->
-            <a href="/bluelearnlms/teacher_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="/bluelearnlms/pics/course_icon_2.png" alt="Course" class="image_icon">
+            <a href="teacher_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
+                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
                 <p>Courses</p>
             </a>
             <!-- <a href="" class="menuNav">
-                <img src="/bluelearnlms/pics/help_icon.png" alt="Help" class="image_icon">
+                <img src="../images/help_icon.png" alt="Help" class="image_icon">
                 <p>Help</p>
             </a> -->
-            <a href="/bluelearnlms/teacher_message.php" class="menuNav">
-                <img src="/bluelearnlms/pics/msg_icon.png" alt="message" class="image_icon" style="height: 75px;">
+            <a href="teacher_message.php" class="menuNav">
+                <img src="../images/msg_icon.png" alt="message" class="image_icon" style="height: 75px;">
                 <p>Message</p>
             </a>
-            <a href="/bluelearnlms/teacher_grade_courses.php" class="menuNav">
-                <img src="/bluelearnlms/pics/grade_icon.png" alt="grade" class="image_icon" style="height: 75px;">
+            <a href="teacher_grade_courses.php" class="menuNav">
+                <img src="../images/grade_icon.png" alt="grade" class="image_icon" style="height: 75px;">
                 <p>Grade</p>
             </a>
-            <a href="/bluelearnlms/announcements.php" class="menuNav">
-                <img src="/bluelearnlms/pics/announcement_icon.png" alt="announcement" class="image_icon" style="height: 60px;">
+            <a href="announcements.php" class="menuNav">
+                <img src="../images/announcement_icon.png" alt="announcement" class="image_icon" style="height: 60px;">
                 <p>Announcements</p>
             </a>
         </div>
         <div id="profileDivID">
-            <a href="/bluelearnlms/teacher_account_settings.php">
-                <img src="/bluelearnlms/pics/profile.png" alt="dashboard" class="image_icon account_set_icon">
+            <a href="teacher_account_settings.php">
+                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
                 <p>Account Settings</p>
             </a>
-            <button id="logoutbtn" onclick="window.location.href='/bluelearnlms/forgot_password.php'">
-                <img src="/bluelearnlms/pics/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
+            <button id="logoutbtn" onclick="window.location.href='forgot_password.php'">
+                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Change Password</p>
             </button>
-            <button id="logoutbtn" onclick="window.location.href='/bluelearnlms/unblock_acc.php'">
-                <img src="/bluelearnlms/pics/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
+            <button id="logoutbtn" onclick="window.location.href='unblock_acc.php'">
+                <img src="../images/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
                 <p>Block/Unblock</p>
             </button>
-            <button id="logoutbtn" onclick="window.location.href='/bluelearnlms/logout.php'">
-                <img src="/bluelearnlms/pics/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
+            <button id="logoutbtn" onclick="window.location.href='logout.php'">
+                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Logout</p>
             </button>
         </div>
@@ -254,6 +257,6 @@ $tasksResult = $stmt->get_result();
             </div>
         </div>
     </div>
-    <script src="/bluelearnlms/account_settings.js"></script>
+    <script src="../js/account_settings.js"></script>
 </body>
 </html>

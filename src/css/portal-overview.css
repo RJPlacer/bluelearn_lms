@@ -1,0 +1,36 @@
+/* B3 — scoped to the three opt-in portal overview pages. */
+.bl-portal .bl-portal-layout {display:grid;grid-template-columns:15.5rem minmax(0,1fr);min-height:100vh;}
+.bl-portal .bl-portal-sidebar {display:flex;flex-direction:column;gap:1.3rem;padding:1.2rem;background:var(--bl-brand-deep);color:#fff;}
+.bl-portal .bl-portal-sidebar a {color:#fff;text-decoration:none;overflow-wrap:anywhere;}
+.bl-portal .bl-portal-sidebar .bl-brand {padding:.25rem 0 1rem;border-bottom:1px solid #ffffff30;}
+.bl-portal .bl-brand small {display:block;font-size:.78rem;font-weight:500;color:#d6e6ef;}
+.bl-portal .bl-portal-sidebar nav,.bl-portal .bl-portal-sidebar-bottom {display:grid;gap:.3rem;}
+.bl-portal .bl-portal-sidebar nav a,.bl-portal .bl-portal-sidebar-bottom a {padding:.65rem .8rem;min-height:44px;border-radius:.45rem;}
+.bl-portal .bl-portal-sidebar a[aria-current=page],.bl-portal .bl-portal-sidebar nav a:hover,.bl-portal .bl-portal-sidebar-bottom a:hover {background:#ffffff20;}
+.bl-portal .bl-portal-sidebar-bottom {margin-top:auto;border-top:1px solid #ffffff30;padding-top:1rem;}
+.bl-portal .bl-portal-main {min-width:0;}
+.bl-portal .bl-portal-top {display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--bl-border);padding:.8rem clamp(1rem,3vw,2rem);}
+.bl-portal .bl-portal-person {display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--bl-text);font-weight:600;min-width:0;overflow-wrap:anywhere;}
+.bl-portal .bl-portal-person img {width:2.5rem;height:2.5rem;object-fit:cover;border-radius:50%;flex:none;}
+.bl-portal .bl-portal-content {max-width:90rem;margin:auto;padding:clamp(1rem,3vw,2.5rem);}
+.bl-portal .bl-portal-intro,.bl-portal .bl-portal-section-head {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.bl-portal .bl-portal-intro {margin-bottom:1.5rem;}
+.bl-portal .bl-portal-intro p,.bl-portal .bl-portal-section-head p {margin:.2rem 0 .6rem;}
+.bl-portal .bl-portal-section {margin:1.8rem 0;}
+.bl-portal .bl-enroll {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.bl-portal .bl-enroll form {display:flex;align-items:flex-end;gap:.7rem;flex-wrap:wrap;}
+.bl-portal .bl-enroll .bl-field {margin:0;flex:1 1 12rem;min-width:0;}
+.bl-portal .bl-course-card,.bl-portal .bl-tool-card {display:flex;flex-direction:column;gap:.35rem;overflow-wrap:anywhere;}
+.bl-portal h3 {font-size:1.1rem;margin:.3rem 0;}
+.bl-portal .bl-course-card p,.bl-portal .bl-tool-card p {color:var(--bl-muted);white-space:pre-wrap;}
+.bl-portal .bl-course-card .bl-button,.bl-portal .bl-tool-card span {margin-top:auto;align-self:flex-start;}
+.bl-portal .bl-tool-card {color:var(--bl-text);text-decoration:none;}
+.bl-portal .bl-tool-card:hover {border-color:var(--bl-brand);}
+.bl-portal .bl-tool-card img {width:2rem;height:2rem;object-fit:contain;}
+.bl-portal .bl-tool-card span {color:var(--bl-action);font-weight:650;}
+.bl-portal .bl-announcements {display:grid;gap:.8rem;}
+.bl-portal .bl-announcement-date {font-size:.83rem;}
+.bl-portal .bl-announcement-text {overflow-wrap:anywhere;margin-bottom:0;}
+.bl-portal .bl-portal-pagination {justify-content:flex-end;}
+@media(max-width:56rem) {.bl-portal .bl-portal-layout {grid-template-columns:1fr;} .bl-portal .bl-portal-sidebar {gap:.6rem;} .bl-portal .bl-portal-sidebar nav,.bl-portal .bl-portal-sidebar-bottom {display:flex;flex-wrap:wrap;} .bl-portal .bl-portal-sidebar .bl-brand {padding-bottom:.5rem;} .bl-portal .bl-portal-sidebar-bottom {margin-top:0;}}
+@media(max-width:30rem) {.bl-portal .bl-enroll form,.bl-portal .bl-enroll .bl-field,.bl-portal .bl-enroll button {width:100%;} .bl-portal .bl-portal-pagination {justify-content:flex-start;}}

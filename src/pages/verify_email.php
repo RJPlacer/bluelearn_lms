@@ -125,9 +125,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <img src="../images/logo.png" alt="logo no bg" id="logo">
         <h1 id="title">BlueLEARN</h1>
         <div class="container-navs">
-            <a href="/bluelearnlms/index.php" class="menu_icons_a"><i class="fa-solid fa-house"></i> HOME</a>
-            <a href="/bluelearnlms/about.php" class="menu_icons_a"><i class="fa-solid fa-circle-exclamation"></i> ABOUT</a>
-            <a href="/bluelearnlms/contact_us.php" class="menu_icons_a"><i class="fa-solid fa-circle-user"></i> CONTACT</a>
+            <a href="index.php" class="menu_icons_a"><i class="fa-solid fa-house"></i> HOME</a>
+            <a href="about.php" class="menu_icons_a"><i class="fa-solid fa-circle-exclamation"></i> ABOUT</a>
+            <a href="contact_us.php" class="menu_icons_a"><i class="fa-solid fa-circle-user"></i> CONTACT</a>
         </div>
     </div>
     <div class="content">

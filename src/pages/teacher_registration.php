@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/registration_security.php';
 bl_auth_session();
 include("connection.php");
@@ -20,7 +21,7 @@ if (mysqli_num_rows($result) == 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign-up Page</title>
-    <link rel="stylesheet" href="/bluelearnlms/registration.css">
+    <link rel="stylesheet" href="../css/registration.css">
     <style>
         * {
             margin: 0;
@@ -28,7 +29,7 @@ if (mysqli_num_rows($result) == 0) {
             box-sizing: border-box;
         }
         body {
-            background-image: url("/bluelearnlms/pics/blue_computer_bg.jpg");
+            background-image: url("../images/blue_computer_bg.jpg");
             background-size: cover;
             background-repeat: no-repeat;
             background-position: center;
@@ -125,16 +126,17 @@ if (mysqli_num_rows($result) == 0) {
             border: none;
         }
     </style>
+<link rel="stylesheet" href="../css/b8-responsive.css">
 </head>
-<body>
+<body class="bl-b8-auth bl-b8-registration">
     <div class="mainContent">
         <div class="header" onmouseover="blackBgHovering('blackBg')" onmouseout="blackBgLeave('blackBg')">
             <div style="display: flex;justify-content: center;align-items: center;">
-                <img src="<?=$logo_location?>" alt="lms logo" class="lms_logo"><h1>For Teachers</h1>
+                <img src="<?= bl_ui_brand_url('logo') ?>" alt="lms logo" class="lms_logo"><h1>For Teachers</h1>
             </div>
             <p style="text-align: center;padding: 20px;color: white;">Fill in this form to Create an Account.</p>
             <div id="blackBg">
-                <a href="/bluelearnlms/index.php" class="return_link"><h1 id="title">BlueLearn LMS</h1></a>
+                <a href="index.php" class="return_link"><h1 id="title">BlueLearn LMS</h1></a>
             </div>
         </div>
         <form method="post" id="loginForm" action="send_verification_code.php" onsubmit="checkPassword(event)">
@@ -192,7 +194,7 @@ if (mysqli_num_rows($result) == 0) {
                         <!--This part is to get the profile image in the table in phpmyadmin-->
                         <td colspan="2" rowspan="2">
                             <div id='img_profile'>
-                                <p><img src="/bluelearnlms/pics/profile.webp" width='250px' height='250px' id='profile_holder' onclick='zoom_image()' style="border: 2px solid black"></p>
+                                <p><img src="../images/profile.webp" width='250px' height='250px' id='profile_holder' onclick='zoom_image()' style="border: 2px solid black"></p>
                             </div>
                         </td>
                     </tr>

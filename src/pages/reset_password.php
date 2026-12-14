@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 require __DIR__ . '/connection.php';
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reset Password</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="../css/index.css">
     <style>
         .container {
             display: flex;
@@ -60,23 +61,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <div id="header">
-        <img src="<?=$logo_location?>" alt="logo no bg" id="logo">
+        <img src="<?= bl_ui_brand_url('logo') ?>" alt="logo no bg" id="logo">
         <h1 id="title">BlueLearn</h1>
         <div style="text-align: right; width: inherit; height: 50px; ">
             <span alt="Menu icon" onclick="displayNav()" id="menu_logo">&#9776;</span>
         </div>
     </div>
     <div id="menu">
-        <a href="/bluelearnlms/index.php" class="menu_icons_a">
-            <img src="/bluelearnlms/pics/home_icon.png" alt="Home_icon" class="icons">
+        <a href="index.php" class="menu_icons_a">
+            <img src="../images/home_icon.png" alt="Home_icon" class="icons">
             <span>Home</span>
         </a>
-        <a href="/bluelearnlms/about.php" class="menu_icons_a">
-            <img src="/bluelearnlms/pics/about_us_icon.png" alt="About_icon" class="icons">
+        <a href="about.php" class="menu_icons_a">
+            <img src="../images/about_us_icon.png" alt="About_icon" class="icons">
             <span>About</span>
         </a>
-        <a href="/bluelearnlms/contact_us.php" class="menu_icons_a">
-            <img src="/bluelearnlms/pics/contact_us_icon.jpg" alt="Contact_icon" class="icons">
+        <a href="contact_us.php" class="menu_icons_a">
+            <img src="../images/contact_us_icon.jpg" alt="Contact_icon" class="icons">
             <span>Contact</span>
         </a>
     </div>

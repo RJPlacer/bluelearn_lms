@@ -124,7 +124,8 @@ CREATE TABLE `messages` (
   `receiver_id` int(11) NOT NULL,
   `message` text NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `active_user` tinyint(1) NOT NULL
+  `active_user` tinyint(1) NOT NULL,
+  `read_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `pagination_settings` (
@@ -254,7 +255,8 @@ ALTER TABLE `lms_logo`
 ALTER TABLE `messages`
   ADD PRIMARY KEY (`id`),
   ADD KEY `sender_id_fk` (`sender_id`),
-  ADD KEY `receiver_id_fk` (`receiver_id`);
+  ADD KEY `receiver_id_fk` (`receiver_id`),
+  ADD KEY `idx_bl_messages_unread` (`receiver_id`,`read_at`,`sender_id`);
 
 ALTER TABLE `pagination_settings`
   ADD PRIMARY KEY (`id`),

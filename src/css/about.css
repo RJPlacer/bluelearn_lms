@@ -144,7 +144,7 @@ body {
     height: 260px;
     background-image:
         linear-gradient(180deg, rgba(10, 42, 67, 0.72) 0%, rgba(10, 42, 67, 0.45) 55%, rgba(10, 42, 67, 0.82) 100%),
-        url("pics/blue_computer_bg - Copy.jpg");
+        url("../images/blue_computer_bg - Copy.jpg");
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;

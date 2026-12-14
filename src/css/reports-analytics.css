@@ -1,0 +1,8 @@
+/* B7: scoped analytics layout, B1/B2 components. */
+.bl-reports .b7-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.75rem;margin:1rem 0}
+.bl-reports .b7-stat{padding:1rem;border:1px solid var(--bl-border);border-radius:var(--bl-radius);min-width:0;background:var(--bl-bg)}
+.bl-reports .b7-stat h3{font-size:.88rem;color:var(--bl-muted);margin:0 0 .5rem;line-height:1.4}
+.bl-reports .bl-admin-section>p{margin:.8rem 0;line-height:1.6}
+.bl-reports .bl-table-wrap{max-width:100%;overflow:auto}
+.bl-reports table th[scope=row]{white-space:normal;overflow-wrap:anywhere}
+.bl-reports .bl-admin-intro{margin-bottom:1rem}

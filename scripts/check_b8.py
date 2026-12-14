@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Static B8 checks; does not authenticate or make database requests."""
+from pathlib import Path
+import sys
+root=Path(__file__).resolve().parents[1]
+errors=[]
+for name in ['account_settings.php', 'teacher_account_settings.php', 'announcements.php', 'view_students.php', 'teacher_grading.php', 'manage_tasks.php', 'student_tasks.php', 'index.php', 'about.php', 'contact_us.php', 'login.php', 'teacher_login.php', 'registration.php', 'teacher_registration.php', 'admin_security.php']:
+    p=root/'src/pages'/name
+    s=p.read_text(encoding='utf-8-sig')
+    if 'b8-responsive.css' not in s or 'bl-b8-' not in s:errors.append(name+': missing B8 stylesheet or marker')
+for name in ['account_settings.php', 'teacher_account_settings.php', 'announcements.php', 'view_students.php', 'teacher_grading.php', 'manage_tasks.php', 'student_tasks.php']:
+    s=(root/'src/pages'/name).read_text(encoding='utf-8-sig')
+    if 'bl_session_guard' not in s or 'b8-accessibility.js' not in s:errors.append(name+': role or accessibility contract missing')
+for rel in ('src/app/.htaccess','storage/.htaccess'):
+    if 'Require all denied' not in (root/rel).read_text():errors.append(rel+': private guard missing')
+for rel in ('src/css/b8-responsive.css','src/js/b8-accessibility.js'):
+    if not (root/rel).is_file():errors.append(rel+': missing')
+if 'BlueLearn B8: unified component hardening' not in (root/'src/css/bluelearn-ui.css').read_text():errors.append('Unified CSS marker missing')
+for e in errors:print('FAIL:',e)
+print('B8 static contracts:', 'PASS' if not errors else 'FAIL', '; browser acceptance still required')
+sys.exit(bool(errors))

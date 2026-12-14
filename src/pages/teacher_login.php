@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 include("connection.php");
@@ -20,10 +21,10 @@ if (mysqli_num_rows($result) == 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Page</title>
-    <link rel="stylesheet" href="/bluelearnlms/login.css">
+    <link rel="stylesheet" href="../css/login.css">
     <style>
         body {
-            background-image: url("/bluelearnlms/pics/blue_computer_bg.jpg");
+            background-image: url("../images/blue_computer_bg.jpg");
             background-size: cover;
             background-repeat: no-repeat;
             background-position: center;
@@ -62,17 +63,18 @@ if (mysqli_num_rows($result) == 0) {
             opacity: 0.6;
         }
     </style>
+<link rel="stylesheet" href="../css/b8-responsive.css">
 </head>
-<body>
+<body class="bl-b8-auth">
     <div class="mainContent">
         <div class="header" onmouseover="blackBgHovering('blackBg')" onmouseout="blackBgLeave('blackBg')">
             <div style="width: 100%;display: flex;justify-content: center;align-items: center;">
-                <img src="<?=$logo_location?>" alt="lms logo" class="lms_logo">
+                <img src="<?= bl_ui_brand_url('logo') ?>" alt="lms logo" class="lms_logo">
                 <h1>For Admin</h1>
             </div>
             <p style="text-align: center;padding: 20px;color: white;">Fill in this form to Login your Account.</p>
             <div id="blackBg">
-                <a href="/bluelearnlms/index.php" class="return_link"><h1 id="title">BlueLearn LMS</h1></a>
+                <a href="index.php" class="return_link"><h1 id="title">BlueLearn LMS</h1></a>
             </div>
         </div>
         <div class="loginContent">
@@ -94,11 +96,11 @@ if (mysqli_num_rows($result) == 0) {
                         </td>
                     </tr>
                     <tr>
-                        <td style="text-align: left; padding-right: 5%;"><input type="button" value="Sign-up" id="signupBtn" onclick="window.location.href = '/bluelearnlms/registration.html'"></td>
+                        <td style="text-align: left; padding-right: 5%;"><input type="button" value="Sign-up" id="signupBtn" onclick="window.location.href = 'registration.php'"></td>
                         <td style="text-align: right; padding-left: 5%;"><input type="submit" value="Proceed" id="loginBtn" name="teacher"></td>
                     </tr>
                     <tr>
-                        <td colspan="2" style="text-align: center; line-height: 100px;"><label for="register">Forgot your password? <a href="/bluelearnlms/forgot_password.php" id="registerLink">Click here</a>.</label></td>
+                        <td colspan="2" style="text-align: center; line-height: 100px;"><label for="register">Forgot your password? <a href="forgot_password.php" id="registerLink">Click here</a>.</label></td>
                     </tr>
                 </table>
             </form>

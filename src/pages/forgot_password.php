@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 require __DIR__ . '/connection.php';
@@ -103,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <div id="header">
-        <img src="<?=$logo_location?>" alt="logo no bg" id="logo">
+        <img src="<?= bl_ui_brand_url('logo') ?>" alt="logo no bg" id="logo">
         <h1 id="title">BlueLEARN</h1>
         <div class="container-navs">
             <a href="index.php" class="menu_icons_a"><i class="fa-solid fa-house"></i> HOME</a>

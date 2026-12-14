@@ -23,7 +23,7 @@ function displayMenu() {
   }
 }
 
-document.getElementById('custom-file-input').addEventListener('change', function () {
+document.getElementById('custom-file-input')?.addEventListener('change', function () {
 const file = this.files[0];
 if (file) {
     const reader = new FileReader();
@@ -51,8 +51,9 @@ function exit_zoom() {
 const changeBgButton = document.getElementById("darkmode_btn");
 const fileInput = document.getElementById('custom-file-input');
 // Add a click event to change the background color
-changeBgButton.addEventListener('click', () => {
+changeBgButton?.addEventListener('click', () => {
     // Add the 'dynamic-bg' class to the file input
+    if (!fileInput) return;
     fileInput.classList.add('dynamic_bg');
     fileInput.style.color = "white";
 });
@@ -71,7 +72,7 @@ function changeColor(mode) {
     if (mode == "dark") {
         div.style.backgroundColor = "#1A1A1A";
         div.style.boxShadow = "0px 5px 10px white";
-        for (let i=0; i<labels.length; i++) {v  
+        for (let i=0; i<labels.length; i++) {  
             labels[i].style.color = "white";
         }
         for (let i=0; i<subtitle.length; i++) {
@@ -91,12 +92,14 @@ function changeColor(mode) {
 }
 
 document.addEventListener('click', function(event) {
-    if(!menubtn.contains(event.target) && !menunav.contains(event.target)) {
-        menunav.classList.remove('show');
+    const menu = document.querySelector('#profileDivID');
+    const button = document.querySelector('.profileBtn');
+    if(menu && button && !button.contains(event.target) && !menu.contains(event.target)) {
+        menu.classList.remove('show');
     }
 });
 
 function showProfileOptions() {
     const menunav = document.querySelector("#profileDivID");
-    menunav.classList.toggle('show');
+    menunav?.classList.toggle('show');
 }

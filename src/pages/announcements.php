@@ -14,10 +14,10 @@ if($method!=='GET'){header('Allow: GET, POST');bl_course_abort(405,'Method not a
 try{
     $announcements=$conn->query('SELECT a.id,a.title,a.content,a.created_at,a.author_teacher_id,u.username AS author_name FROM announcements a LEFT JOIN users u ON u.id=a.author_teacher_id ORDER BY a.created_at DESC,a.id DESC');
     $logo=$conn->query('SELECT file_path FROM lms_logo LIMIT 1')->fetch_assoc();
-    $logo_location=bl_msg_image($logo['file_path']??null,'../../src/images/bluelearn_logo_001.png');
+    $logo_location=bl_msg_image($logo['file_path']??null,'../images/bluelearn_logo_001.png');
     $pf=$conn->prepare('SELECT image_location FROM files WHERE id=? AND role=\'teacher\' LIMIT 1');
     $pf->bind_param('i',$teacher);$pf->execute();$profile=$pf->get_result()->fetch_assoc();$pf->close();
-    $location=bl_msg_image($profile['image_location']??null,'../../src/images/profile.webp');
+    $location=bl_msg_image($profile['image_location']??null,'../images/profile.webp');
     $d=$conn->query('SELECT header_bg FROM system_design LIMIT 1')->fetch_assoc()??[];
     $heading=bl_msg_color($d['header_bg']??null,'#134B70');$bshadow='#dddddd';
 }catch(Throwable $e){error_log('BlueLearn: announcement read failed');bl_course_abort(503,'Announcements unavailable. Verify database migration 003 and contact support.');}
@@ -29,7 +29,7 @@ $notice=$_SESSION['bl_announce_notice']??'';unset($_SESSION['bl_announce_notice'
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CRUD Announcements</title>
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="../css/home.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
@@ -95,9 +95,11 @@ $notice=$_SESSION['bl_announce_notice']??'';unset($_SESSION['bl_announce_notice'
             width: 300px;
         }
     </style>
+<link rel="stylesheet" href="../css/b8-responsive.css">
+<script src="../js/b8-accessibility.js" defer></script>
 </head>
 
-<body id="homebg">
+<body id="homebg" class="bl-b8-portal">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
         <img class="menuBtn" onclick="displayMenu()" src="<?= bl_announce_escape($logo_location) ?>">
         <h1 id="title">BlueLEARN</h1>
@@ -109,41 +111,41 @@ $notice=$_SESSION['bl_announce_notice']??'';unset($_SESSION['bl_announce_notice'
         <!--The class menuNav is for the opacity disappearing in script background-color:#134B70;-->
         <div class="menuDiv" id="menuDivID">
             <a href="teacher_home.php" class="menuNav">
-                <img src="pics/home_image.png" alt="dashboard" class="image_icon">
+                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
                 <p>Dashboard</p>
             </a>
             <a href="teacher_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="pics/course_icon_2.png" alt="Course" class="image_icon">
+                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
                 <p>Courses</p>
             </a>
             <a href="teacher_message.php" class="menuNav">
-                <img src="pics/msg_icon.png" alt="message" class="image_icon">
+                <img src="../images/msg_icon.png" alt="message" class="image_icon">
                 <p>Message</p>
             </a>
             <a href="teacher_grade_courses.php" class="menuNav">
-                <img src="pics/grade_icon.png" alt="grade" class="image_icon">
+                <img src="../images/grade_icon.png" alt="grade" class="image_icon">
                 <p>Grade</p>
             </a>
             <a href="announcements.php" class="menuNav">
-                <img src="pics/announcement_icon.png" alt="announcement" class="image_icon">
+                <img src="../images/announcement_icon.png" alt="announcement" class="image_icon">
                 <p>Announcements</p>
             </a>
         </div>
         <div id="profileDivID">
             <a href="teacher_account_settings.php">
-                <img src="pics/profile.png" alt="dashboard" class="image_icon account_set_icon">
+                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
                 <p>Account Settings</p>
             </a>
             <button id="logoutbtn" onclick="window.location.href='create_new_password.php'">
-                <img src="pics/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Change Password</p>
             </button>
             <button id="logoutbtn" onclick="window.location.href='unblock_acc.php'">
-                <img src="pics/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
+                <img src="../images/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
                 <p>Block/Unblock</p>
             </button>
             <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="pics/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Logout</p>
             </button>
         </div>
@@ -181,4 +183,4 @@ $notice=$_SESSION['bl_announce_notice']??'';unset($_SESSION['bl_announce_notice'
 <p><label>Content <textarea name="content" rows="4" maxlength="12000" required style="width:100%"></textarea></label></p>
 <button type="submit" id="addAnnouncementBtn">Create Announcement</button>
 </form></div></section></div></div>
-<script src="account_settings.js"></script></body></html>
+<script src="../js/account_settings.js"></script></body></html>

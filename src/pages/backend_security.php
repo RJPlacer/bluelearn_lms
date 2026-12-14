@@ -4,9 +4,9 @@ require_once __DIR__.'/auth_security.php';
 function bl_backend_e($v): string { return bl_http_escape($v); }
 function bl_backend_fail(int $status, string $message): void { bl_http_abort($status, $message); }
 function bl_backend_image($v): string {
-    if (!is_string($v) || str_contains($v,'\\') || str_starts_with($v,'//')) return 'pics/profile.webp';
+    if (!is_string($v) || str_contains($v,'\\') || str_starts_with($v,'//')) return '../images/profile.webp';
     $check=str_starts_with($v,'../../src/images/')?substr($v,17):$v;
-    if(str_contains($check,'..') || !preg_match('~^/?[a-zA-Z0-9_ /.-]+\.(?:png|jpe?g|gif|webp)$~iD',$check)) return 'pics/profile.webp';
+    if(str_contains($check,'..') || !preg_match('~^/?[a-zA-Z0-9_ /.-]+\.(?:png|jpe?g|gif|webp)$~iD',$check)) return '../images/profile.webp';
     return $v;
 }
 function bl_backend_color($v,string $fallback): string {

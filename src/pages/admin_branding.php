@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__.'/branding_security.php';bl_auth_session();require __DIR__.'/connection.php';
 $admin=bl_admin_guard($conn);$aid=(int)$admin['id'];$method=$_SERVER['REQUEST_METHOD']??'';
 if($method==='POST'){
@@ -50,11 +51,11 @@ bl_admin_header('Logo and slideshow'); ?>
 <p><a href="admin_dashboard.php">Return to administration</a> &middot; <a href="index.php">View public site</a></p>
 <?php if($notice): ?><p class="notice" role="status"><?= bl_admin_e($notice) ?></p><?php endif; ?>
 <p class="muted">Public branding images only. PNG, JPEG or GIF, max 4 MB, max 4096 pixels per side and 8 megapixels. All new images are converted to static PNG. Do not upload private academic records or personal information here.</p>
-<section><h2>School logo</h2><?php $preview=bl_brand_preview($logo['file_path']??null);if($preview!==''): ?><img src="<?= $preview ?>" alt="Current school logo" style="max-width:200px;max-height:140px;object-fit:contain"><?php endif; ?>
+<section><h2>School logo</h2><?php $preview=bl_ui_brand_url('logo');if($preview!==''): ?><img src="<?= $preview ?>" alt="Current school logo" style="max-width:200px;max-height:140px;object-fit:contain"><?php endif; ?>
 <form method="post" enctype="multipart/form-data"><?= bl_admin_token() ?><label>Replace logo <input type="file" name="image" accept="image/png,image/jpeg,image/gif" required></label><button name="action" value="logo">Save logo</button></form></section>
 <section><h2>Add slideshow image</h2><form method="post" enctype="multipart/form-data"><?= bl_admin_token() ?><label>Title <input name="title" maxlength="255" required></label><label>Description <textarea name="description" maxlength="4000" rows="3"></textarea></label><label>Image <input type="file" name="image" accept="image/png,image/jpeg,image/gif" required></label><button name="action" value="add_slide">Add slide</button></form></section>
 <section><h2>Existing slideshow images</h2><?php if(!$slides): ?><p>No slides on this page.</p><?php endif; ?>
-<?php foreach($slides as $slide): $preview=bl_brand_preview($slide['image_path']); ?>
+<?php foreach($slides as $slide): $preview=bl_ui_brand_url('slide',(int)$slide['id']); ?>
 <article style="border-bottom:1px solid #d7e1ee;padding:1rem 0"><h3>Slide <?= (int)$slide['id'] ?></h3>
 <?php if($preview!==''): ?><img src="<?= $preview ?>" alt="<?= bl_admin_e($slide['title']) ?>" style="max-width:100%;max-height:180px;object-fit:contain"><?php else: ?><p>Image preview unavailable.</p><?php endif; ?>
 <form method="post" enctype="multipart/form-data"><?= bl_admin_token() ?><input type="hidden" name="slide_id" value="<?= (int)$slide['id'] ?>"><label>Title <input name="title" maxlength="255" value="<?= bl_admin_e($slide['title']) ?>" required></label><label>Description <textarea name="description" maxlength="4000" rows="3"><?= bl_admin_e($slide['description']) ?></textarea></label><label>Replace image (optional) <input type="file" name="image" accept="image/png,image/jpeg,image/gif"></label><button name="action" value="edit_slide">Save changes</button></form>

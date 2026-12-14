@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__.'/backend_review.php';
 require_once __DIR__.'/backend_security.php';
 require_once __DIR__ . '/auth_security.php';
@@ -44,12 +45,14 @@ bl_session_guard($conn, 'student');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account Settings</title>
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="../css/home.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/7b5f352106.js" crossorigin="anonymous"></script>
-    <script src="jquery-3.7.1.min.js"></script>
+    <script src="../js/jquery-3.7.1.min.js"></script>
+<link rel="stylesheet" href="../css/b8-responsive.css">
+<script src="../js/b8-accessibility.js" defer></script>
 </head>
 <style>
     .custom-file-input::file-selector-button, #uploadfile, #saveBtn {
@@ -178,7 +181,7 @@ bl_session_guard($conn, 'student');
     hr {width: 97.5%;margin: 0 auto;}
     .subtitle {padding: 2%; font-size: 2.8vh;}
 </style>
-<body id="homebody">
+<body id="homebody" class="bl-b8-portal">
     <!-- Black BG -->
     <div id='blackbg'>
     </div>
@@ -187,7 +190,7 @@ bl_session_guard($conn, 'student');
         <img src='<?= bl_backend_e($location) ?>' id='profile_zoomed'>
     </div>
     <div class="headerDiv" style="box-shadow: 0px 5px 10px rgba(0,0,0,0.5); z-index: 12;">
-        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_review_image($logo_location ?? null) ?>">
+        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_ui_brand_url('logo') ?>">
         <h1 id="title">BlueLEARN</h1>
         <div style='text-align: right; width: inherit;'>
             <img src='<?= bl_backend_e($location) ?>' alt='Profile' class='profileBtn' onclick='showProfileOptions()'>
@@ -196,29 +199,29 @@ bl_session_guard($conn, 'student');
     <div class="mainContent">
         <div class="menuDiv" id="menuDivID">
             <a href="home.php" class="menuNav">
-                <img src="pics/home_image.png" alt="dashboard" class="image_icon">
+                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
                 <p>Dashboard</p>
             </a>
             <a href="student_enrolled_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="pics/course_icon_2.png" alt="Course" class="image_icon">
+                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
                 <p>Courses</p>
             </a>
             <a href="message.php" class="menuNav">
-                <img src="pics/msg_icon.png" alt="message" class="image_icon">
+                <img src="../images/msg_icon.png" alt="message" class="image_icon">
                 <p>Message</p>
             </a>
         </div>
         <div id="profileDivID">
             <a href="" class="profileNav">
-                <img src="pics/profile.png" alt="dashboard" class="image_icon account_set_icon">
+                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
                 <p>Account Settings</p>
             </a>
             <button id="logoutbtn" onclick="window.location.href='create_new_stud_pass.php'">
-                <img src="pics/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Change Password</p>
             </button>
             <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="pics/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Logout</p>
             </button>
         </div>
@@ -358,7 +361,7 @@ bl_session_guard($conn, 'student');
             </div>
         </div>
     </div>
-    <script src="account_settings.js"></script>
+    <script src="../js/account_settings.js"></script>
     <script>
         document.getElementById('edit_profile_btn').addEventListener('click', function(event) {
             event.preventDefault(); // Prevent form submission

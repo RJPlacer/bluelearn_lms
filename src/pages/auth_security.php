@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 // A1.2a: shared authentication helpers; no output before headers.
 function bl_auth_session(): void {
     if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -72,8 +73,7 @@ function bl_auth_id(string $role): int {
     return 0;
 }
 function bl_auth_logo(mysqli $conn): string {
-    $row = $conn->query('SELECT file_path FROM lms_logo LIMIT 1')->fetch_assoc();
-    return htmlspecialchars($row['file_path'] ?? '../../src/images/bluelearn_logo_001.png', ENT_QUOTES, 'UTF-8');
+    return bl_ui_brand_url('logo');
 }
 function bl_recovery_clear(): void {
     unset($_SESSION['bl_reset'], $_SESSION['otp_verified'], $_SESSION['email'], $_SESSION['info']);

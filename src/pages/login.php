@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 include("connection.php");
@@ -20,17 +21,18 @@ if (mysqli_num_rows($result) == 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Page</title>
-    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="../css/login.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/7b5f352106.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../css/b8-responsive.css">
 </head>
-<body>
+<body class="bl-b8-auth">
     <div class="mainContent">
         <div class="header" onmouseover="blackBgHovering('blackBg')" onmouseout="blackBgLeave('blackBg')">
             <div style="width: 100%;display: flex;justify-content: center;align-items: center;">
-                <img src="<?=$logo_location?>" alt="lms logo" class="lms_logo">
+                <img src="<?= bl_ui_brand_url('logo') ?>" alt="lms logo" class="lms_logo">
                 <h1>Login Page</h1>
             </div>
             <p style="text-align: center;padding: 20px;color: white;">Fill in this form to Login your Account.</p>

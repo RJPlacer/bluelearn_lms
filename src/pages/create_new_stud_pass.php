@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 if (!bl_auth_id('student')) { http_response_code(403); exit('Forbidden'); }
@@ -22,7 +23,7 @@ if (mysqli_num_rows($result) == 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Learning Management</title>
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="../css/home.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
@@ -107,7 +108,7 @@ if (mysqli_num_rows($result) == 0) {
 <?php include("get_normalmode_colors.php"); include("getUserProfile.php");?>
 <body id="homebody">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
-        <img class="menuBtn" onclick="displayMenu()" src="<?=$logo_location?>">
+        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_ui_brand_url('logo') ?>">
         <h1 id="title">BlueLEARN</h1>
         <div style='text-align: right; width: inherit;'>
             <img src='<?= $location?>' alt='Profile' class='profileBtn' onclick="showProfileOptions()">
@@ -116,35 +117,35 @@ if (mysqli_num_rows($result) == 0) {
     <div class="mainContent">
         <div class="menuDiv" id="menuDivID">
             <a href="home.php" class="menuNav">
-                <img src="pics/home_image.png" alt="dashboard" class="image_icon">
+                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
                 <p>Dashboard</p>
             </a>
             <a href="student_enrolled_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="pics/course_icon_2.png" alt="Course" class="image_icon">
+                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
                 <p>Courses</p>
             </a>
             <a href="message.php" class="menuNav">
-                <img src="pics/msg_icon.png" alt="message" class="image_icon">
+                <img src="../images/msg_icon.png" alt="message" class="image_icon">
                 <p>Message</p>
             </a>
         </div>
         <div id="profileDivID">
             <a href="account_settings.php">
-                <img src="pics/profile.png" alt="dashboard" class="image_icon account_set_icon">
+                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
                 <p>Account Settings</p>
             </a>
             <button id="logoutbtn" onclick="window.location.href='create_new_password.php'">
-                <img src="pics/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Change Password</p>
             </button>
             <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="pics/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Logout</p>
             </button>
         </div>
         <div class="currentContent" style="float: left; overflow: hidden;position: relative; z-index: 1; text-align: center; padding-top: 100px;" id="current_c">
             <div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
-                <img src="pics/change_password_icon.png" alt="Logout" height="50px">
+                <img src="../images/change_password_icon.png" alt="Logout" height="50px">
                 <h2>Create a New Password</h2>
             </div>
             <form action="change_password.php" method="POST" style="max-width: 400px; margin: 0 auto;" onsubmit="checkPassword(event)">
@@ -171,7 +172,7 @@ if (mysqli_num_rows($result) == 0) {
             </form>
         </div>
     </div>
-    <script src="account_settings.js"></script>
+    <script src="../js/account_settings.js"></script>
     <script>
         function checkPassword(event) {
             const password = document.getElementById("new_password").value;

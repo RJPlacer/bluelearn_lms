@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 bl_auth_session();
@@ -22,7 +23,7 @@ if (mysqli_num_rows($result) == 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Learning Management</title>
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="../css/home.css">
     <style>
         .categories_box {
             display: grid;
@@ -52,11 +53,13 @@ if (mysqli_num_rows($result) == 0) {
             box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
         }
     </style>
+<link rel="stylesheet" href="../css/b8-responsive.css">
+<script src="../js/b8-accessibility.js" defer></script>
 </head>
 <?php include("get_normalmode_colors.php"); include("getUserProfile.php"); include("getUsers.php");?>
-<body id="homebody">
+<body id="homebody" class="bl-b8-portal">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
-        <img class="menuBtn" onclick="displayMenu()" src="<?=$logo_location?>">
+        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_ui_brand_url('logo') ?>">
         <h1>BlueLearn</h1>
         <div style='text-align: right; width: inherit;'>
             <img src='<?= $location?>' alt='Profile' class='profileBtn' onclick="showProfileOptions()">
@@ -66,41 +69,41 @@ if (mysqli_num_rows($result) == 0) {
         <!--The class menuNav is for the opacity disappearing in script-->
         <div class="menuDiv" id="menuDivID">
             <a href="teacher_home.php" class="menuNav">
-                <img src="pics/home_image.png" alt="dashboard" class="image_icon">
+                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
                 <p>Dashboard</p>
             </a>
             <a href="teacher_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="pics/course_icon_2.png" alt="Course" class="image_icon">
+                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
                 <p>Courses</p>
             </a>
             <a href="teacher_message.php" class="menuNav">
-                <img src="pics/msg_icon.png" alt="message" class="image_icon">
+                <img src="../images/msg_icon.png" alt="message" class="image_icon">
                 <p>Message</p>
             </a>
             <a href="teacher_grade_courses.php" class="menuNav">
-                <img src="pics/grade_icon.png" alt="grade" class="image_icon">
+                <img src="../images/grade_icon.png" alt="grade" class="image_icon">
                 <p>Grade</p>
             </a>
             <a href="announcements.php" class="menuNav">
-                <img src="pics/announcement_icon.png" alt="announcement" class="image_icon">
+                <img src="../images/announcement_icon.png" alt="announcement" class="image_icon">
                 <p>Announcements</p>
             </a>
         </div>
         <div id="profileDivID">
             <a href="teacher_account_settings.php">
-                <img src="pics/profile.png" alt="dashboard" class="image_icon account_set_icon">
+                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
                 <p>Account Settings</p>
             </a>
             <button id="logoutbtn" onclick="window.location.href='forgot_password.php'">
-                <img src="pics/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Change Password</p>
             </button>
             <button id="logoutbtn" onclick="window.location.href=''">
-                <img src="pics/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
+                <img src="../images/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
                 <p>Block/Unblock</p>
             </button>
             <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="pics/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
+                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
                 <p>Logout</p>
             </button>
         </div>
@@ -111,6 +114,6 @@ if (mysqli_num_rows($result) == 0) {
         </div>
     </div>
     <div id="blurDiv"></div>
-    <script src="account_settings.js"></script>
+    <script src="../js/account_settings.js"></script>
 </body>
 </html>
