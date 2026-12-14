@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Encoding</title>
+    <link rel="stylesheet" href="styles.css"> <!-- Optional for styling -->
+</head>
+<body>
+    <h1>Grade Encoding</h1>
+    <form action="grade_processor.php" method="POST">
+        <label for="task_id">Task ID:</label>
+        <input type="number" id="task_id" name="task_id" required>
+
+        <label for="user_id">Student ID:</label>
+        <input type="number" id="user_id" name="user_id" required>
+
+        <label for="task_name">Task Name:</label>
+        <input type="text" id="task_name" name="task_name" required>
+
+        <label for="grade">Grade:</label>
+        <input type="number" id="grade" name="grade" min="0" max="100" required>
+
+        <button type="submit">Submit Grade</button>
+    </form>
+</body>
+</html>

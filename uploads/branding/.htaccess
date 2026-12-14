@@ -1,0 +1,10 @@
+# BlueLearn A1.4c: generated public branding PNGs only.
+Options -Indexes -ExecCGI
+<FilesMatch "^(?![a-f0-9]{48}\.png$).+">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^[a-f0-9]{48}\.png$">
+    SetHandler none
+    ForceType image/png
+    Require all granted
+</FilesMatch>

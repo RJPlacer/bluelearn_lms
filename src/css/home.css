@@ -1,0 +1,456 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    /* outline: 1px solid red; */
+}
+
+body {
+    background-color: white;
+    overflow: hidden;
+}
+
+.profileBtn {
+    height: 50px;
+    margin-right: 25px;
+    clip-path: circle(50%);
+}
+
+.headerDiv {
+    height: 70px;
+    width: 100%;
+    position: relative;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+}
+#title {
+    margin-left: 0.5rem;
+    font-variant: small-caps;
+    font-size: 24px;
+    letter-spacing: 1px;
+}
+.headerDiv h1 {
+    color: #201E43;
+}
+
+.mainContent {
+    position: absolute;
+    top: 70px;
+    left: 0px;
+    height: 100%;
+    width: 100%;
+    z-index: 0;
+    display: flex;
+}
+.currentContent {
+    float: left;
+    padding: 20px 20px 40px 20px;
+    height: 600px;
+    width: inherit;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.menuBtn:hover, .profileBtn:hover {
+    cursor: pointer;
+}
+/*This is the logo picture and profile menu*/
+.menuBtn {
+    height: 50px;
+}
+
+#account_form, #personal_info_form {
+    width: 80%;
+}
+
+#personal_info_form {
+    margin-bottom: 100px;
+}
+
+#img_profile {
+    margin-top: 20px;
+}
+
+/* #saveBtn {  
+    float: right;
+    margin-right: 5vh;
+    margin-top: 25px;
+    margin-bottom: 25px;
+    cursor: pointer;
+} */
+
+.chooseImageBtn {
+    height: 30px;
+    background-color: #bef5ff;
+    color: #01377D;
+    padding-left: 20px;
+    padding-right: 20px;
+    border-radius: 5px;
+    border: none;
+    margin-left: 15px;
+    font-size: 1.8vh;
+}
+.progress-container {
+    /* border: 1px solid blue; */
+    position: relative;
+    top: 100px;
+    padding: 1rem;
+    text-align: center;
+    border-radius: 15px;
+    /* background-color: rgb(177, 250, 255); */
+    box-shadow: 0px 0px 10px 3px rgba(0, 0, 0, 0.5);
+}
+
+.labels {
+    text-align: left;
+    font-size: 24px;
+}
+
+.image_icon, .content-icons {
+    height: 35px;
+}
+
+.account_set_icon {
+    height: 25px;
+}
+
+#profileDivID {
+    opacity: 0;
+    position: absolute;
+    right: 0;
+    background-color: white;
+    max-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 125px;
+    transition: max-height 1s ease, opacity 1.5s ease;
+    box-shadow: 0px 10px 7px rgba(0, 0, 0, 0.5);
+    z-index: 2;
+    pointer-events: none;
+}
+
+#profileDivID a, #logoutbtn {
+    text-decoration: none;
+    color: black;
+    font-size: 15px;
+    transition: 0.5s ease;
+    text-align: center;
+    padding: 10px 15px;
+    background-color: white;
+    border: none;
+    cursor: pointer;
+    background-color: transparent;
+}
+
+#profileDivID.show {
+    opacity: 1;
+    max-height: 500px;
+    pointer-events: fill;
+}
+
+#profileDivID a:hover, #profileDivID button:hover {
+    background-color: rgb(182, 182, 182);
+    transition: 0.5s ease;
+}
+
+.menuNav:hover {
+    background-color: rgb(174, 212, 255);
+    color: #01377D;
+}
+
+.menuDiv {
+    float: left;
+    height: 100%;
+    width: 175px;
+    transition: height 0.8s;
+    box-shadow: 0px 10px 10px rgba(0, 0, 0, 0.5);
+    background-color: #01377D;
+}
+
+.menuDiv a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: white;
+    transition: opacity 0.8s ease;
+}
+
+#profile_holder {
+    border: 2px solid #01377D;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+}
+
+#profile_holder:hover {
+    opacity: 0.7;
+}
+
+#center_image_div {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    z-index: 999;
+}
+
+#blackbg {
+    background-color: black;
+    position: absolute;
+    opacity: 0.7;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 100%;
+    display: none;
+    overflow: hidden;
+    z-index: 999;
+}
+
+#profile_zoomed {
+    height: 600px;
+    display: none;
+}
+
+#exbtn {
+    color: white;
+    font-size: 24px;
+    position: absolute;
+    top: 5vh;
+    right: 5vh;
+    font-weight: bolder;
+    background-color: transparent;
+    border: none;
+}
+
+#exbtn:hover {
+    color: #01377D;
+    cursor: pointer;
+}
+
+#account_form {
+    width: 40%;
+}
+
+#enroll_course_btn {
+    padding: 5px 10px;
+    font-size: 15px;
+    background-color: #01377D;
+    color: white;
+    margin-right: 2%;
+    cursor: pointer;
+}
+#blurDiv {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.enroll_container {
+    max-width: 400px;
+    background-color: white;
+    padding: 2rem 1rem;
+    text-align: center;
+    border-radius: 10px;
+}
+.enroll_container h1, .enroll_container p {
+    padding: 1rem 0;
+}
+.enroll_container h1 {
+    margin-top: 15px;
+}
+#enroll_btn {
+    font-size: 18px;
+    color: white;
+    background-color: blue;
+    width: 70%;
+    padding: 0.5rem 0;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+#enroll_btn:hover {
+    color: black;
+    background-color: white;
+    box-shadow: 0px 0px 15px rgba(0,0,0,0.5);
+}
+.enroll_container input {
+    font-size: 18px;
+    color: black;
+    width: 70%;
+    padding: 0.5rem 0;
+    border: 1px solid gray;
+    border-radius: 10px;
+    margin: 30px 0px;
+}
+#exit_enroll {
+    border: none;
+    background-color: transparent;
+    font-size: 24px;
+    color: black;
+    float: right;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    padding: 0.5rem;
+}
+#exit_enroll:hover {
+    color: red;
+}
+#course_opt {
+    text-align: center;
+    padding: 5px;
+    display: none;
+}
+#course_opt a {
+    font-size: 1.5vh;
+    display: block;
+}
+.announcement {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background-color: #f9f9f9;
+}
+.announcement h3 {
+    margin: 0 0 0.5rem;
+}
+.announcement p {
+    margin: 0.5rem 0;
+}
+.announcement .timestamp {
+    font-size: 0.8rem;
+    color: #666;
+}
+/* Add your CSS styles here */
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+.pagination a {
+    margin: 0 5px;
+    padding: 10px 15px;
+    text-decoration: none;
+    border: 1px solid #ccc;
+    color: #134B70;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+.pagination a.active {
+    font-weight: bold;
+    background-color: #134B70;
+    color: white;
+}
+.pagination a:hover {
+    background-color: #ddd;
+}
+#blurDiv {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+.enroll_container {
+    max-width: 400px;
+    background-color: white;
+    padding: 2rem 1rem;
+    text-align: center;
+    border-radius: 10px;
+}
+.enroll_container h1, .enroll_container p {
+    padding: 1rem 0;
+}
+.enroll_container h1 {
+    margin-top: 15px;
+}
+#enroll_btn {
+    font-size: 18px;
+    color: white;
+    background-color: blue;
+    width: 70%;
+    padding: 0.5rem 0;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+#enroll_btn:hover {
+    color: black;
+    background-color: white;
+    box-shadow: 0px 0px 15px rgba(0,0,0,0.5);
+}
+.enroll_container input {
+    font-size: 18px;
+    color: black;
+    width: 70%;
+    padding: 0.5rem 0;
+    border: 1px solid gray;
+    border-radius: 10px;
+    margin: 30px 0px;
+}
+#exit_enroll {
+    border: none;
+    background-color: transparent;
+    font-size: 24px;
+    color: black;
+    float: right;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    padding: 0.5rem;
+}
+#exit_enroll:hover {
+    color: red;
+}
+#courses_container {
+    display: grid;
+    height: 375px;
+    grid-template-columns: auto auto auto auto;
+    row-gap: 20px;
+}
+.course_box {
+    height: 250px;
+    text-decoration: none;
+    padding: 2.5rem 1rem;
+    color: black;
+    border-radius: 15px;
+    margin: 1rem auto;
+    background-color: blue;
+    color: #fff;
+    width: 250px;
+    /* transition: 0.5s ease; */
+}
+.course_box:hover {
+    background-color: #D9EAFD;
+}
+.course_desc {
+    font-size: 18px;
+    display: block;
+}
+.course_box h2, .course_box h1, .course_box p, .course_box h3 {
+    padding: 0.5rem 0;
+}

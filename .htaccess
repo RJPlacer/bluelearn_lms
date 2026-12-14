@@ -1,0 +1,8 @@
+# BlueLearn A1.4a: deny direct academic attachment requests. PHP reads files from disk.
+RedirectMatch 403 "(?i)/(?:lesson_uploads|admin_uploads|student_uploads)(?:/|$)"
+
+# BlueLearn A1.4b rev2: protect internal storage.
+RedirectMatch 403 "(?i)/storage(?:/|$)"
+# BlueLearn A1.5: block HTTP access to repository and private configuration
+RedirectMatch 403 "(?i)/(?:\.git|config|reports|error_logs|backups)(?:/|$)"
+RedirectMatch 403 "(?i)/(?:\.env(?:\.[^/]*)?|bluelearn_(?:phase_[^/]+|admin_password_reset[^/]*)\.py)$"

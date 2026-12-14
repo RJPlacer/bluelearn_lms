@@ -1,0 +1,146 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    /* outline: 1px solid red; */
+}
+
+body {/*134B70*/
+    background-color: #201E43;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, Helvetica, sans-serif;
+    background-image: url("pics/blue_computer_bg.jpg");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.header {/*201E43*/
+    position: relative;
+    top: 0;
+    background-color: #134B70;
+    height: 150px;
+}
+
+.mainContent {
+    height: 100%;
+    max-width: 1000px;
+    background-color: white;
+    overflow: hidden;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+    z-index: 2;
+}
+
+.return_link {
+    text-decoration: none;
+}
+
+.loginContent {
+    padding: 2rem;
+}
+
+.loginContent h3{
+    color: #201E43;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-size: 18px;
+    text-align: center;
+}
+
+form label {
+    font-size: 1.8vh;
+    letter-spacing: 0.5px;
+}
+
+#blackBg {
+    background-color: rgba(0, 0, 0, 0.5);
+    background-blend-mode: darken;
+    height: inherit;
+    width: 100%;
+    position: absolute;
+    top: 0;
+    color: white;
+    justify-content: center;
+    align-items: center;
+    letter-spacing: 2px;
+    display: flex;
+    transition: 0.5s ease;
+    opacity: 0;
+}
+
+.lms_logo {
+    height: 100px;
+}
+
+form {
+    text-align: center;
+    margin-top: 25px;
+    padding: 0 2rem;
+}
+
+#username, #password {
+    width: 450px;
+    height: 50px;
+    margin-top: 25px;
+    margin-bottom: 25px;
+    border: none;
+    border-bottom: 2px solid black;
+    padding-left: 20px;
+    font-size: 2vh;
+}
+
+input[type=submit], input[type=button] {
+    padding: 10px 20px;
+    margin-top: 25px;
+    font-size: 2vh;
+    letter-spacing: 1px;
+    border-radius: 20px;
+    font-weight: bolder;
+    color: #F7F7F8;
+    background-color: #134B70;
+    border: none;
+    box-shadow: 1.5px 1.5px 35px rgba(0, 0, 0, 0.2), -1.5px -1.5px 35px rgba(0, 0, 0, 0.2);
+    transition: 0.5s ease;
+    cursor: pointer;
+}
+
+input[type=submit]:hover, input[type=button]:hover {
+    background-color: transparent;
+    color: black;
+    border: #134B70;
+}
+
+#loginTable {
+    width: 450px;
+}
+
+.loginContent, .mainContent, #username, #password{
+    background-color: white;
+}
+
+.header h1 {
+    color: white;
+    font-variant: small-caps;
+    letter-spacing: 1px;
+    text-shadow: 0px 0px 20px #201E43;
+}
+#username::placeholder, #password::placeholder {
+    color: gray; /* Change to your desired color */
+    font-style: italic; /* Optional */
+}
+#registerLink {
+    color: blue;
+}
+.blackDiv {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background-color: black;
+    opacity: 0.6;
+}

@@ -1,0 +1,77 @@
+
+
+# BlueLearn A1.1: private configuration and runtime/user-generated data
+/config/local.php
+.env
+.env.*
+!/.env.example
+/config/database/lmsdb.sql
+/uploads/
+/reports/
+/error_logs/
+*.log
+
+# BlueLearn runtime attachments
+/src/pages/lesson_uploads/
+/src/pages/student_uploads/
+/lesson_uploads/
+/student_uploads/
+
+# BlueLearn runtime task attachments
+/src/pages/admin_uploads/
+/admin_uploads/
+
+# Private profile image storage
+/src/pages/upload/
+/upload/
+
+# BlueLearn A1.4b rev2: keep the Apache guard; never track private files.
+!/storage/
+!/storage/.htaccess
+/storage/private/
+
+# BlueLearn A1.4c: public runtime branding images; track guard only.
+!/uploads/
+/uploads/*
+!/uploads/branding/
+/uploads/branding/*
+!/uploads/branding/.htaccess
+# BlueLearn A1.5: privacy boundary
+/config/local.php
+**/.env
+**/.env.*
+!/.env.example
+/config/database/*
+!/config/database/schema.sql
+!/config/database/migrations/
+/config/database/migrations/*
+!/config/database/migrations/*.sql
+**/*.sql
+!/config/database/schema.sql
+!/config/database/migrations/*.sql
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.sql.gz
+**/*.sql.zip
+**/*.bak
+**/*.log
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+/uploads/*
+!/uploads/branding/
+/uploads/branding/*
+!/uploads/branding/.htaccess
+/storage/*
+!/storage/.htaccess
+/reports/
+/error_logs/
+**/lesson_uploads/
+**/admin_uploads/
+**/student_uploads/
+**/upload/
+**/backups/
+/bluelearn_phase_*.py
+/bluelearn_admin_password_reset*.py

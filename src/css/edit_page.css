@@ -1,0 +1,129 @@
+.inside_content {
+    display: flex;
+}
+.l_div {
+    background-color: white;
+    height: 100%;
+}
+.r_div {
+    padding: 1rem 1rem 1rem 2rem;
+}
+.l_div, .r_div {
+    width: 50%;
+}
+#system_design_table {
+    width: 100%;
+    /* background-color: #bef5ff; */
+    /* border: 1px solid black; */
+}
+#system_design_table tr {
+    height: 35px;
+}
+#system_design_table tr td label {
+    font-size: 18px;
+}
+#system_design_table tr td input[type=text], .input_s {
+    font-size: 18px;
+    padding: 0.5rem;
+}
+.l_div .header {
+    background-color: white;
+    width: 100%;
+    height: 50px;
+    box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
+}
+.l_div .box {
+    display: flex;
+    align-items: center;
+}
+.l_div .left_menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    background-color: #01377D;
+    width: fit-content;
+    padding: 0.5rem;
+    height: 400px;
+}
+.l_div .right_menu {
+    width: fit-content;
+    height: fit-content;
+    padding: 0.5rem;
+    background-color: white;
+    color: black;
+    text-align: center;
+    box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
+}
+.l_div .middle_content {
+    width: 615px;
+    padding: 0.5rem;
+    background-color: white;
+    color: black;
+}
+.container_l {
+    width: 100%;
+    display: flex;
+}
+input[type=color] {
+    border: none;
+}
+#saveBtn {
+    /* padding: 0.5rem 1rem; */
+    border: none;
+    background-color: #01377D;
+    color: white;
+    font-size: 21px;
+    border-radius: 10px;
+    /* margin: 1rem 0; */
+    transition: 0.3s ease;
+}
+#saveBtn:hover, #revert_btn:hover {
+    background-color: white;
+    color: black;
+    box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
+    transform: translateY(-4px);
+}
+/*  */
+#revert_btn {
+    padding: 1rem;
+    background-color: gray;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    transition: 0.3s ease;
+    cursor: pointer;
+}
+.custom-file-input::file-selector-button {
+    padding: 10px 20px;
+    color: white;
+    background-color: blue;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.3s ease;
+}
+.custom-file-input::file-selector-button:hover {
+    background-color: aliceblue;
+    color: black;
+    /* box-shadow: 0px 5px 10px rgba(0,0,0,0.5); */
+}
+/* .dynamic_bg::file-selector-button {
+    background-color: #01377D;
+} */
+#uploadBtn, #slideShowBtn {
+    background-color: black;
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+#uploadBtn:hover, #slideShowBtn:hover {
+    background-color: white;
+    color: black;
+    box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
+}
