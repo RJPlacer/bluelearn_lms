@@ -18,16 +18,6 @@ $course_id=bl_course_id($course_id);
 bl_course_owner($conn,$course_id,bl_auth_id('teacher'));
 $_SESSION['course_id'] = $course_id;
 
-$result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-if (mysqli_num_rows($result) == 0) {
-    echo "<script>";
-    echo "window.alert('Logo not found!');";
-    echo "</script>";
-} else {
-    $row = mysqli_fetch_assoc($result);
-    $logo_location = $row['file_path'];
-}
 require_once __DIR__.'/backend_security.php';
 $bl_directory=bl_backend_directory($conn,bl_auth_id('teacher'),$course_id);
 $b5Mode='roster';

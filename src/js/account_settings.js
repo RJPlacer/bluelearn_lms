@@ -2,6 +2,21 @@ function preventSubmit(event) {
     event.preventDefault();
 }
 
+const editProfileButton = document.getElementById('edit_profile_btn');
+const personalInfo = document.getElementById('personal_info_table');
+const saveProfileButton = document.getElementById('saveBtn');
+if (editProfileButton && personalInfo && saveProfileButton) {
+    const fields = personalInfo.querySelectorAll('input:disabled:not([readonly]), select:disabled');
+    editProfileButton.addEventListener('click', () => {
+        const editing = saveProfileButton.disabled;
+        fields.forEach(field => { field.disabled = !editing; });
+        saveProfileButton.disabled = !editing;
+        personalInfo.style.backgroundColor = editing ? '#fff' : '';
+        personalInfo.style.opacity = editing ? '1' : '';
+        editProfileButton.textContent = editing ? 'Disable editing' : 'Edit profile';
+    });
+}
+
 function displayMenu() {
   var x = document.getElementById("menuDivID");
   var y = document.getElementsByClassName("menuNav");

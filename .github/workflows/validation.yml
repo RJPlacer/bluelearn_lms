@@ -1,0 +1,70 @@
+name: BlueLearn validation
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: bluelearn-ci-disposable
+          MARIADB_ROOT_HOST: '%'
+          MARIADB_DATABASE: bluelearn_ci
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 4s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: curl, fileinfo, gd, mysqli, openssl, zip
+          tools: composer:v2
+          coverage: none
+      - name: Install locked PHP packages
+        run: |
+          composer validate --no-check-publish
+          composer install --no-interaction --prefer-dist --no-progress
+      - name: Syntax, role contracts, history and C1 regression
+        run: python -B scripts/check_c1_11.py --history
+      - name: Database installation, migration parity and data invariants
+        env:
+          BLUELEARN_CI_DB_PASSWORD: bluelearn-ci-disposable
+          BLUELEARN_DB_HOST: 127.0.0.1
+          BLUELEARN_DB_PORT: ${{ job.services.mariadb.ports[3306] }}
+          BLUELEARN_DB_NAME: bluelearn_ci
+          BLUELEARN_DB_USER: root
+          BLUELEARN_DB_PASSWORD: bluelearn-ci-disposable
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mariadb-client
+          python -B scripts/check_c1_11_schema.py --port "$BLUELEARN_DB_PORT"
+          MYSQL_PWD="$BLUELEARN_CI_DB_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --port="$BLUELEARN_DB_PORT" --user=root bluelearn_ci < config/database/schema.sql
+          php scripts/check_learning_schema.php
+          php scripts/check_c1_11_database.php
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+      - name: Audit locked packages against Composer advisories
+        run: composer audit --locked --no-interaction

@@ -1,19 +1,9 @@
 <?php
 require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__.'/backend_review.php';
-    include("../../config/connection.php");
+require __DIR__.'/connection.php';
 
-    // Fetch logo from the database
-    $logo_location = null;
-    $logo_result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-    if ($logo_result && mysqli_num_rows($logo_result) > 0) {
-        $row = mysqli_fetch_assoc($logo_result);
-        $root_directory = "../";
-        $logo_location = preg_match('~^\.\./\.\./uploads/branding/[a-f0-9]{48}\.png$~D',(string)$row['file_path']) ? $row['file_path'] : $root_directory . $row['file_path'];
-    } else {
-        echo "<script>alert('Logo not found!');</script>";
-    }
+$slides = $conn->query('SELECT id, title, description FROM slideshow ORDER BY id')->fetch_all(MYSQLI_ASSOC);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,7 +20,7 @@ require_once __DIR__.'/backend_review.php';
 </head>
 <body class="bl-b8-public bl-b8-index">
     <div id="header">
-        <img src="<?= bl_ui_brand_url('logo') ?>" alt="logo no bg" id="logo">
+        <img src="<?= bl_ui_brand_url('logo') ?>" alt="" id="logo">
         <h1 id="title">BlueLEARN</h1>
         <div class="container-navs">
             <a href="index.php" class="menu_icons_a"><i class="fa-solid fa-house"></i> HOME</a>
@@ -38,28 +28,27 @@ require_once __DIR__.'/backend_review.php';
             <a href="contact_us.php" class="menu_icons_a"><i class="fa-solid fa-circle-user"></i> CONTACT</a>
         </div>
     </div>
-    <div style="position: relative; top: 85px; left: 0; text-align: center; background-color: #fff; padding-bottom: 20px;">
+    <div class="home-welcome">
         <h1 style="color: gray; font-weight: 500;">Welcome to <span style="color: blue; font-weight: bold; padding: 0 10px;">BlueLEARN</span> !</h1>
     </div>
-    <div class="slideshow-container">
-        <?php
-            $get_image = mysqli_query($conn, "SELECT * FROM slideshow");
-            $dots = 0;
-            $index = 1;
-        ?>
-        <?php while ($images = $get_image->fetch_assoc()) {?>
-            <div class='mySlides fade'>
-                <img src="<?= bl_ui_brand_url('slide',(int)$images['id']) ?>">
+    <section class="slideshow-container" aria-label="School announcements" data-slideshow>
+        <?php foreach ($slides as $index => $slide): ?>
+            <div class="mySlides fade"<?= $index === 0 ? '' : ' hidden' ?>>
+                <img src="<?= bl_ui_brand_url('slide', (int) $slide['id']) ?>" alt="<?= bl_backend_e(trim($slide['title'].' '.$slide['description']) ?: 'School announcement') ?>">
             </div>
-        <?php $dots++; } if($dots===0): $dots=1; ?>
-            <div class="mySlides fade"><img src="../images/welcome_image.png" alt="Welcome to BlueLearn"></div>
+        <?php endforeach; ?>
+        <?php if (!$slides): ?>
+            <div class="mySlides"><img src="../images/welcome_image.png" alt="Welcome to BlueLearn"></div>
         <?php endif; ?>
-        <div style='text-align:center'>
-            <?php for($i = 0; $i < $dots; $i++) {?>
-                <span class="dot" onclick="currentSlide(<?=$index?>)"></span>
-            <?php $index++; } ?>
-        </div>
-    </div>
+        <?php if (count($slides) > 1): ?>
+            <div class="slideshow-controls" data-slideshow-controls hidden>
+                <button class="slideshow-toggle" type="button" data-slideshow-toggle>Pause slideshow</button>
+                <?php foreach ($slides as $index => $slide): ?>
+                    <button class="dot" type="button" aria-label="Show slide <?= $index + 1 ?>"<?= $index === 0 ? ' aria-current="true"' : '' ?>></button>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
     <div class="section">
         <div>
             <h2 style="color: blue;">Create & Login <span style="font-weight: normal; color: black;">your student account now!</span></h2>
@@ -79,42 +68,6 @@ require_once __DIR__.'/backend_review.php';
         <p>&copy; 2024 BlueLearn. All rights reserved.</p>
     </div>
     
-    <script>
-        let slideIndex = 1;
-        showSlides();
-
-        function currentSlide(index) {
-            slideIndex = index;
-            showSlides();
-        }
-
-        function showSlides() {
-            let slides = document.getElementsByClassName("mySlides");
-            let dots = document.getElementsByClassName("dot");
-            if (!slides.length || !dots.length) return;
-
-            for (let i = 0; i < slides.length; i++) {
-                slides[i].style.display = "none";
-            }
-
-            if (slideIndex > slides.length) {
-                slideIndex = 1;
-            }
-
-            slides[slideIndex - 1].style.display = "block";
-            for (let i = 0; i < dots.length; i++) {
-                dots[i].classList.remove("active");
-            }
-            dots[slideIndex - 1].classList.add("active");
-
-            slideIndex++; // Increment AFTER showing
-        }
-
-
-        setInterval(() => {
-            showSlides();
-        }, 3000); // Change slide every 3 seconds
-        
-    </script>
+    <script src="../js/home-slideshow.js" defer></script>
 </body>
 </html>

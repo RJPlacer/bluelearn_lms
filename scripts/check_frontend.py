@@ -39,12 +39,11 @@ def main():
                 parts.fragment
             ))
             status,mime,data,final=read(url)
-            status,mime,data,final=read(url)
             ok=status==200 and local(final) and len(data)>0 and {'image':mime.startswith('image/'),'style':mime=='text/css','script':mime in ('application/javascript','text/javascript','application/x-javascript'),'page':mime=='text/html'}.get(kind,False)
             if not ok:raise ValueError(f'HTTP {status}; MIME {mime}')
             print('PASS:',kind,label,mime)
             if kind=='style' and depth<1:
-            	for m in re.finditer(r'url\(\s*["\']?([^"\')]+)',data.decode('utf-8','replace'),re.I):
+                for m in re.finditer(r'url\(\s*["\']?([^"\')]+)',data.decode('utf-8','replace'),re.I):
                     v=m[1].strip();
                     if v and not v.startswith(('data:','#')):check(urljoin(final,v),'image',depth+1)
             if kind=='page':

@@ -1,0 +1,4 @@
+# These files are loaded by PHP routes and have no public entry point.
+<FilesMatch "(?i)^(?:[a-z_]+_security|backend_review|connection|database|get_normalmode_colors|getUserProfile|getUsers|mailer|private_attachment_storage)\.php$">
+    Require all denied
+</FilesMatch>

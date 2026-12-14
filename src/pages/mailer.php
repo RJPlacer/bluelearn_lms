@@ -1,6 +1,6 @@
 <?php
 use PHPMailer\PHPMailer\PHPMailer;
-require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
+require_once dirname(__DIR__, 2) . '/dependencies/autoload.php';
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 $mail = new PHPMailer(true);

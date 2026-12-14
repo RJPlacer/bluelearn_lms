@@ -9,3 +9,15 @@ RedirectMatch 403 "(?i)/(?:\.env(?:\.[^/]*)?|bluelearn_(?:phase_[^/]+|admin_pass
 
 # BlueLearn A1.6–A4: internal application and CLI modules
 RedirectMatch 403 "(?i)/(?:src/app|tests|scripts)(?:/|$)"
+
+# Dependency code and development files are for filesystem access only.
+Options -Indexes
+RedirectMatch 403 "(?i)/(?:dependencies|vendor|PHPMailer|TCPDF|docs|\.github|graphify-out|\.taste-skill|__pycache__)(?:/|$)"
+RedirectMatch 403 "(?i)/(?:composer\.(?:json|lock)|tatus)(?:/|$)"
+RedirectMatch 403 "(?i)/(?:upload(?:/|$)|uploads/(?!branding(?:/|$)))"
+
+# PHP entry points return their own status codes. Keep internal errors in server logs.
+<IfModule php_module>
+    php_flag display_errors Off
+    php_flag log_errors On
+</IfModule>

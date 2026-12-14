@@ -10,16 +10,6 @@ bl_session_guard($conn, 'student');
     include("get_normalmode_colors.php");
     include("getUserProfile.php");
 
-    $result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-    if (mysqli_num_rows($result) == 0) {
-        echo "<script>";
-        echo "window.alert('Logo not found!');";
-        echo "</script>";
-    } else {
-        $row = mysqli_fetch_assoc($result);
-        $logo_location = $row['file_path'];
-    }
 
     $result2 = mysqli_query($conn, "SELECT * FROM system_design");
 
@@ -50,7 +40,6 @@ bl_session_guard($conn, 'student');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/7b5f352106.js" crossorigin="anonymous"></script>
-    <script src="../js/jquery-3.7.1.min.js"></script>
 <link rel="stylesheet" href="../css/b8-responsive.css">
 <script src="../js/b8-accessibility.js" defer></script>
 </head>
@@ -322,7 +311,7 @@ bl_session_guard($conn, 'student');
                         </tr>
                     </table>
                     <div style="line-height: 100px; display: flex; justify-content: right; flex-direction: column; gap: 20px;">
-                        <button type="button" id="edit_profile_btn">Enable Edit</button>
+                        <button type="button" id="edit_profile_btn" aria-controls="personal_info_table">Edit profile</button>
                         <input type='submit' value='Save Changes' id='saveBtn' name='saveStudentInfo' disabled>
                     </div>
                 </form>
@@ -362,35 +351,5 @@ bl_session_guard($conn, 'student');
         </div>
     </div>
     <script src="../js/account_settings.js"></script>
-    <script>
-        document.getElementById('edit_profile_btn').addEventListener('click', function(event) {
-            event.preventDefault(); // Prevent form submission
-            const fields = document.querySelectorAll('#personal_info_table input[disabled], #personal_info_table select[disabled]');
-            const editBtn = document.getElementById("edit_profile_btn");
-            const saveBtn = document.getElementById("saveBtn");
-            fields.forEach(field => field.removeAttribute('disabled'));
-            saveBtn.removeAttribute('disabled')
-        });
-    </script>
-    <script>
-        $(function() {
-            const $personalInfoTable = $("#personal_info_table");
-            const $editBtn = $("#edit_profile_btn");
-            let isWhite = false;
-
-            $editBtn.on('click', function() {
-                if (!isWhite) {
-                    $personalInfoTable.css({ backgroundColor: "#fff", opacity: "1" });
-                    $editBtn.text("Disable Edit");
-                    isWhite = true;
-                } else {
-                // Set it back to the original color or another color
-                    $personalInfoTable.css({ backgroundColor: "#ccc", opacity: "0.5" }); // Example color
-                    $editBtn.text("Enable Edit");
-                    isWhite = false;
-                }
-            });
-        });
-    </script>
 </body>
 </html>

@@ -7,16 +7,6 @@ bl_auth_session();
     include("connection.php");
 bl_session_guard($conn, 'student');
 
-    $result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-    if (mysqli_num_rows($result) == 0) {
-        echo "<script>";
-        echo "window.alert('Logo not found!');";
-        echo "</script>";
-    } else {
-        $row = mysqli_fetch_assoc($result);
-        $logo_location = $row['file_path'];
-    }
     
     $user_id = $_SESSION['id']; // Current student's user ID
     $course_id = bl_course_context();

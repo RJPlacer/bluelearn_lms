@@ -11,16 +11,6 @@ if (empty($_SESSION['bluelearn_task_csrf'])) { $_SESSION['bluelearn_task_csrf'] 
 include("connection.php");
 bl_session_guard($conn, 'teacher');
 
-$result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-if (mysqli_num_rows($result) == 0) {
-    echo "<script>";
-    echo "window.alert('Logo not found!');";
-    echo "</script>";
-} else {
-    $row = mysqli_fetch_assoc($result);
-    $logo_location = $row['file_path'];
-}
 
 if (!isset($_GET['chosen_id']) || $_GET['chosen_id'] === null) {
     // If chosen_id is not set, fallback to session variables

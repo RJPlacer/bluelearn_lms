@@ -3,24 +3,13 @@ require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__.'/backend_review.php';
     include("../../config/connection.php");
 
-    $result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-    if (mysqli_num_rows($result) == 0) {
-        echo "<script>";
-        echo "window.alert('Logo not found!');";
-        echo "</script>";
-    } else {
-        $root_directory = '../';
-        $row = mysqli_fetch_assoc($result);
-        $logo_location = preg_match('~^\.\./\.\./uploads/branding/[a-f0-9]{48}\.png$~D',(string)$row['file_path']) ? $row['file_path'] : $root_directory . $row['file_path'];
-    }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact Us | BlueLearn</title>
+    <title>About | BlueLearn</title>
     <link rel="stylesheet" href="../css/about.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -36,16 +36,6 @@ bl_session_guard($conn, 'teacher');
     }
     $course = $course_result->fetch_assoc();
 
-    $result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-    if (mysqli_num_rows($result) == 0) {
-        echo "<script>";
-        echo "window.alert('Logo not found!');";
-        echo "</script>";
-    } else {
-        $row = mysqli_fetch_assoc($result);
-        $logo_location = $row['file_path'];
-    }
     // Unlock Task Functionality
     if (isset($_POST['unlock_task'])) {
         $csrf = $_POST['csrf_token'] ?? null;

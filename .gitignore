@@ -75,3 +75,14 @@
 **/backups/
 /bluelearn_phase_*.py
 /bluelearn_admin_password_reset*.py
+
+# Local tooling and generated validation artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+graphify-out/
+.taste-skill/
+/tatus
+/dependencies/
+/vendor/

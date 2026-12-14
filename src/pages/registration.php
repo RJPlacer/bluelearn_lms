@@ -4,16 +4,6 @@ require_once __DIR__ . '/registration_security.php';
 bl_auth_session();
     include("connection.php");
 
-    $result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-    if (mysqli_num_rows($result) == 0) {
-        echo "<script>";
-        echo "window.alert('Logo not found!');";
-        echo "</script>";
-    } else {
-        $row = mysqli_fetch_assoc($result);
-        $logo_location = $row['file_path'];
-    }
 ?>
 <!DOCTYPE html>
 <html lang="en">

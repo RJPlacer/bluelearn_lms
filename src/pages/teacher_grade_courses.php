@@ -7,16 +7,6 @@ bl_auth_session();
 include("connection.php");
 bl_session_guard($conn, 'teacher');
 include("get_normalmode_colors.php"); include("getUserProfile.php");
-$result = mysqli_query($conn, "SELECT * FROM lms_logo");
-
-if (mysqli_num_rows($result) == 0) {
-    echo "<script>";
-    echo "window.alert('Logo not found!');";
-    echo "</script>";
-} else {
-    $row = mysqli_fetch_assoc($result);
-    $logo_location = $row['file_path'];
-}
 $teacher_id = $_SESSION['teacher_id'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'GET') { http_response_code(405); header('Allow: GET'); exit('Use the course management page.'); }
