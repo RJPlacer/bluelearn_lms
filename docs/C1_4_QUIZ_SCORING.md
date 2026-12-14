@@ -1,0 +1,5 @@
+# C1.4 — Automated quiz scoring and results
+
+Requires C1.3 and migration 007. No new migration or database writes during installation. Scores are derived at read time from immutable published quiz question snapshots and submitted answers, including prior attempts. Each question is worth one point; percentages are rounded to the nearest whole number. Zero is a valid score. Missing, duplicate, foreign or malformed answers and invalid keys produce an unavailable result, never a zero or partial score. No answer key or other student's result is rendered to students. Teachers view paginated results for quizzes in courses they own, including historical attempts. Scores remain separate from course/final grades. No timer, retakes, result exports or per-question student feedback yet.
+
+Run `python scripts/check_c1_4.py --php <path>`; fixtures verify score computation and rendering, not actual MySQL queries. Test with two teachers and two students, a draft quiz, a published quiz, an old submission, zero and full scores, unauthorized course/quiz URLs and 31+ attempts. Verify no change to existing grades. Live acceptance required.

@@ -402,3 +402,69 @@ ALTER TABLE admin_account
   ADD COLUMN login_ready TINYINT(1) NOT NULL DEFAULT 0,
   ADD COLUMN failed_attempts INT UNSIGNED NOT NULL DEFAULT 0,
   ADD COLUMN last_failed DATETIME NULL DEFAULT NULL;
+
+-- C1.2: self-reported lesson completion; no backfill or grade changes.
+CREATE TABLE IF NOT EXISTS lesson_completion (
+    user_id INT NOT NULL,
+    lesson_id INT NOT NULL,
+    completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, lesson_id),
+    KEY bl_lc_lesson (lesson_id),
+    CONSTRAINT bl_lc_user_fk FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT bl_lc_lesson_fk FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- C1.3: course-scoped question banks, immutable published quizzes and ungraded attempts.
+CREATE TABLE IF NOT EXISTS quiz_bank_questions (
+ id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ course_id INT NOT NULL,
+ prompt VARCHAR(1000) NOT NULL,
+ option_a VARCHAR(500) NOT NULL, option_b VARCHAR(500) NOT NULL,
+ option_c VARCHAR(500) NOT NULL, option_d VARCHAR(500) NOT NULL,
+ correct_option CHAR(1) NOT NULL,
+ CONSTRAINT bl_qbank_course FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE IF NOT EXISTS quizzes (
+ id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ course_id INT NOT NULL,
+ title VARCHAR(150) NOT NULL,
+ published_at DATETIME DEFAULT NULL,
+ CONSTRAINT bl_quiz_course FOREIGN KEY(course_id) REFERENCES courses(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE IF NOT EXISTS quiz_questions (
+ id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ quiz_id INT NOT NULL, bank_id INT NOT NULL,
+ prompt VARCHAR(1000) NOT NULL,
+ option_a VARCHAR(500) NOT NULL, option_b VARCHAR(500) NOT NULL,
+ option_c VARCHAR(500) NOT NULL, option_d VARCHAR(500) NOT NULL,
+ correct_option CHAR(1) NOT NULL,
+ UNIQUE KEY bl_qq_unique (quiz_id,bank_id),
+ CONSTRAINT bl_qq_quiz FOREIGN KEY(quiz_id) REFERENCES quizzes(id) ON DELETE RESTRICT,
+ CONSTRAINT bl_qq_bank FOREIGN KEY(bank_id) REFERENCES quiz_bank_questions(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+ id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ quiz_id INT NOT NULL, user_id INT NOT NULL,
+ submitted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY bl_qa_unique (quiz_id,user_id),
+ CONSTRAINT bl_qa_quiz FOREIGN KEY(quiz_id) REFERENCES quizzes(id) ON DELETE RESTRICT,
+ CONSTRAINT bl_qa_student FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+CREATE TABLE IF NOT EXISTS quiz_answers (
+ attempt_id INT NOT NULL, question_id INT NOT NULL, selected_option CHAR(1) NOT NULL,
+ PRIMARY KEY(attempt_id,question_id),
+ CONSTRAINT bl_qans_attempt FOREIGN KEY(attempt_id) REFERENCES quiz_attempts(id) ON DELETE RESTRICT,
+ CONSTRAINT bl_qans_question FOREIGN KEY(question_id) REFERENCES quiz_questions(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- C1.5: append-only assignment feedback, associated with existing submissions.
+CREATE TABLE IF NOT EXISTS assignment_feedback (
+ id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ submission_id INT NOT NULL,
+ teacher_id INT NOT NULL,
+ feedback_text TEXT NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY bl_af_history (submission_id,id),
+ CONSTRAINT bl_af_submission FOREIGN KEY(submission_id) REFERENCES task_submissions(id) ON DELETE RESTRICT,
+ CONSTRAINT bl_af_teacher FOREIGN KEY(teacher_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

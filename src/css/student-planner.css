@@ -1,0 +1,12 @@
+/* C1.1: planner-specific styles, scoped to the existing B1–B8 design system. */
+.bl-planner .bl-planner-filter {display:flex;align-items:end;gap:1rem;flex-wrap:wrap;}
+.bl-planner .bl-planner-filter .bl-field {flex:1 1 14rem;margin:0;}
+.bl-planner-list {display:grid;gap:.8rem;}
+.bl-planner-item {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:1rem;align-items:center;}
+.bl-planner-item h3 {margin:.3rem 0;}
+.bl-planner-actions {display:flex;flex-direction:column;align-items:flex-end;gap:.6rem;}
+.bl-planner-state {font-size:.85rem;font-weight:600;padding:.35rem .6rem;border-radius:.4rem;background:#e6edf5;color:#213c57;}
+.bl-planner-state[data-state="open"],.bl-planner-state[data-state="submitted"] {background:#e4f4e9;color:#165a31;}
+.bl-planner-state[data-state="overdue"],.bl-planner-state[data-state="review"] {background:#fce9e8;color:#8b2424;}
+.bl-planner-state[data-state="locked"] {background:#fff2d9;color:#704700;}
+@media(max-width:40rem){.bl-planner-item {grid-template-columns:minmax(0,1fr);}.bl-planner-actions {align-items:flex-start;}.bl-planner-filter button {width:100%;}}
