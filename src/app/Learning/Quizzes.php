@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/Content.php';
 // C1.3: use controller-authenticated identities only. No scoring or grade writes.
 function bl_quiz_rows(mysqli $db,string $sql,string $types='',array $args=[]): array {
     $st=$db->prepare($sql);try {if($types!=='')$st->bind_param($types,...$args);$st->execute();$rs=$st->get_result();try{return $rs->fetch_all(MYSQLI_ASSOC);}finally{$rs->close();}}finally{$st->close();}
@@ -22,9 +23,9 @@ function bl_quiz_answers(array $questions,$raw): array {
     $out=[];foreach($questions as $q){$id=(int)$q['id'];if(!array_key_exists($id,$raw))throw new DomainException('Question set changed.');$out[$id]=bl_quiz_choice($raw[$id]);}return $out;
 }
 function bl_quiz_student_questions_sql(): string {return 'SELECT id,prompt,option_a,option_b,option_c,option_d FROM quiz_questions WHERE quiz_id=? ORDER BY id LIMIT 31';}
-function bl_quiz_student_list_sql(): string {return 'SELECT q.id,q.title,q.published_at,a.submitted_at FROM quizzes q LEFT JOIN quiz_attempts a ON a.quiz_id=q.id AND a.user_id=? WHERE q.course_id=? AND q.published_at IS NOT NULL AND EXISTS(SELECT 1 FROM enrolled_course e WHERE e.course_id=q.course_id AND e.user_id=?) ORDER BY q.id DESC LIMIT 100';}
+function bl_quiz_student_list_sql(): string {return 'SELECT q.id,q.title,q.published_at,a.submitted_at FROM quizzes q LEFT JOIN quiz_attempts a ON a.quiz_id=q.id AND a.user_id=? WHERE q.course_id=? AND q.published_at IS NOT NULL AND EXISTS(SELECT 1 FROM enrolled_course e WHERE e.course_id=q.course_id AND e.user_id=?) ORDER BY q.content_position,q.id DESC LIMIT 100';}
 function bl_quiz_access(mysqli $db,string $role,int $uid,int $course,bool $lock=false): void {
-    $c=bl_quiz_rows($db,'SELECT id,teacher_id FROM courses WHERE id=?'.($lock?' FOR UPDATE':''),'i',[$course]);
+    $c=bl_quiz_rows($db,'SELECT id,teacher_id FROM courses WHERE id=?'.($lock?' AND archived_at IS NULL FOR UPDATE':''),'i',[$course]);
     if(!$c)throw new DomainException('Course unavailable.');
     if($role==='teacher'){if((int)$c[0]['teacher_id']!==$uid)throw new DomainException('Course unavailable.');}
     elseif($role==='student'){if(!bl_quiz_rows($db,'SELECT enrolled_id FROM enrolled_course WHERE course_id=? AND user_id=?'.($lock?' FOR UPDATE':''),'ii',[$course,$uid]))throw new DomainException('Course unavailable.');}
@@ -46,6 +47,7 @@ function bl_quiz_change(mysqli $db,string $role,int $uid,int $course,?int $quiz,
         }elseif($role==='teacher'&&$action==='create'){
             $n=bl_quiz_rows($db,'SELECT COUNT(*) n FROM quizzes WHERE course_id=?','i',[$course]);if((int)$n[0]['n']>=100)throw new DomainException('Quiz limit reached.');
             $quiz=bl_quiz_write($db,'INSERT INTO quizzes(course_id,title) VALUES(?,?)','is',[$course,bl_quiz_text($post['title']??null,150)]);
+            bl_content_revision($db,$course,$uid,'quiz',$quiz,'create');
         }else{
             if($quiz===null)throw new DomainException('Select a quiz.');$q=bl_quiz_context($db,$course,$quiz,$role==='student',true);
             if($role==='teacher'){
@@ -63,6 +65,8 @@ function bl_quiz_change(mysqli $db,string $role,int $uid,int $course,?int $quiz,
                     if(!$questions||($post['confirm_publish']??null)!=='1')throw new DomainException('Add questions and confirm publication.');
                     bl_quiz_write($db,'UPDATE quizzes SET published_at=NOW() WHERE id=? AND course_id=? AND published_at IS NULL','ii',[$quiz,$course]);
                 }else throw new DomainException('Unknown quiz action.');
+                bl_content_write($db,'UPDATE quizzes SET updated_at=CURRENT_TIMESTAMP WHERE id=? AND course_id=?','ii',[$quiz,$course]);
+                bl_content_revision($db,$course,$uid,'quiz',$quiz,$action);
             }elseif($action==='submit'){
                 if(($post['confirm_submit']??null)!=='1')throw new DomainException('Confirm your submission.');
                 if(bl_quiz_rows($db,'SELECT id FROM quiz_attempts WHERE quiz_id=? AND user_id=?','ii',[$quiz,$uid]))throw new DomainException('You have already submitted this quiz.');

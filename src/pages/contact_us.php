@@ -25,17 +25,9 @@ require_once __DIR__.'/backend_review.php';
         }
     </style>
 <link rel="stylesheet" href="../css/b8-responsive.css">
-</head>
-<body class="bl-b8-public">
-    <div id="header">
-        <img src="<?= bl_ui_brand_url('logo') ?>" alt="logo no bg" id="logo">
-        <h1 id="title">BlueLEARN</h1>
-        <div class="container-navs">
-            <a href="index.php" class="menu_icons_a"><i class="fa-solid fa-house"></i> HOME</a>
-            <a href="about.php" class="menu_icons_a"><i class="fa-solid fa-circle-exclamation"></i> ABOUT</a>
-            <a href="contact_us.php" class="menu_icons_a"><i class="fa-solid fa-circle-user"></i> CONTACT</a>
-        </div>
-    </div>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
+<body class="bl-b8-public bl-v-public">
+<?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; bl_visual_public_header('contact_us.php'); ?>
     <div class="container">
         <h1>Contact Us</h1>
         <p>If you have any questions, feedback, or require assistance, please fill out the form below or reach us via our social media channels.</p>

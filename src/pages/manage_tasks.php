@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__ . '/course_security.php';
+require_once dirname(__DIR__).'/app/Learning/Content.php';
 bl_auth_session();
     bl_auth_session();
     if (($_SESSION['role'] ?? '') !== 'teacher' || empty($_SESSION['teacher_id']) || empty($_SESSION['teacher_user_logged_in'])) { http_response_code(403); exit('Forbidden'); }
@@ -40,19 +41,15 @@ bl_session_guard($conn, 'teacher');
     if (isset($_POST['unlock_task'])) {
         $csrf = $_POST['csrf_token'] ?? null;
         if (!is_string($csrf) || !hash_equals($_SESSION['bluelearn_task_csrf'], $csrf)) { http_response_code(403); exit('Invalid request'); }
-        $task_id = $_POST['task_id'];
-        $unlock_query = "UPDATE tasks SET status = 'unlocked' WHERE id = ? AND course_id = ?";
-        $unlock_stmt = $conn->prepare($unlock_query);
-        $unlock_stmt->bind_param("ii", $task_id, $course_id);
-        if ($unlock_stmt->execute()) {
-            echo "<script>alert('Task unlocked successfully!');</script>";
-        } else {
-            echo "<script>alert('Failed to unlock the task.');</script>";
-        }
+        $task_id=bl_course_id($_POST['task_id']??null);
+        try{bl_content_task_status($conn,$course_id,(int)$teacher_id,$task_id,'unlocked');bl_course_notice('Task unlocked successfully.');}
+        catch(DomainException $e){bl_course_notice($e->getMessage());}
+        catch(Throwable $e){error_log('BlueLearn: assignment status update failed');bl_course_notice('Task status could not be updated.');}
+        bl_auth_redirect('manage_tasks.php?course_id='.$course_id);
     }
 
     // Fetch tasks
-    $tasks_query = "SELECT * FROM tasks WHERE course_id = ?";
+    $tasks_query = "SELECT * FROM tasks WHERE course_id = ? ORDER BY content_position,id";
     $tasks_stmt = $conn->prepare($tasks_query);
     $tasks_stmt->bind_param("i", $course_id);
     $tasks_stmt->execute();
@@ -64,7 +61,7 @@ bl_session_guard($conn, 'teacher');
     $locked_tasks_stmt->execute();
     $locked_tasks_result = $locked_tasks_stmt->get_result();
     // Fetch lessons
-    $lessons_query = "SELECT * FROM lessons WHERE course_id = ?";
+    $lessons_query = "SELECT * FROM lessons WHERE course_id = ? ORDER BY content_position,id";
     $lessons_stmt = $conn->prepare($lessons_query);
     $lessons_stmt->bind_param("i", $course_id);
     $lessons_stmt->execute();
@@ -87,7 +84,7 @@ bl_session_guard($conn, 'teacher');
     <link rel="stylesheet" href="../css/course-workspace.css">
 <link rel="stylesheet" href="../css/b8-responsive.css">
 <script src="../js/b8-accessibility.js" defer></script>
-</head>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
 <body id="homebody" class="bl-b8-portal bl-course-legacy">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
         <img class="menuBtn" onclick="displayMenu()" src="<?= bl_ui_brand_url('logo') ?>">
@@ -98,48 +95,10 @@ bl_session_guard($conn, 'teacher');
     </div>
     <div class="mainContent">
         <!--The class menuNav is for the opacity disappearing in script-->
-        <div class="menuDiv" id="menuDivID">
-            <a href="teacher_home.php" class="menuNav">
-                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
-                <p>Dashboard</p>
-            </a>
-            <a href="teacher_courses.php" class="menuNav" id="course_div">
-                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
-                <p>Courses</p>
-            </a>
-            <a href="teacher_message.php" class="menuNav">
-                <img src="../images/msg_icon.png" alt="message" class="image_icon">
-                <p>Message</p>
-            </a>
-            <a href="teacher_grade_courses.php" class="menuNav">
-                <img src="../images/grade_icon.png" alt="grade" class="image_icon">
-                <p>Grade</p>
-            </a>
-            <a href="announcements.php" class="menuNav">
-                <img src="../images/announcement_icon.png" alt="announcement" class="image_icon">
-                <p>Announcements</p>
-            </a>
-        </div>
-        <div id="profileDivID">
-            <a href="teacher_account_settings.php">
-                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
-                <p>Account Settings</p>
-            </a>
-            <button id="logoutbtn" onclick="window.location.href='create_new_password.php'">
-                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Change Password</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='unblock_acc.php'">
-                <img src="../images/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
-                <p>Block/Unblock</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Logout</p>
-            </button>
-        </div>
+        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;"><?php bl_visual_nav('teacher','manage_tasks.php',true); ?></div>
+        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('teacher'); ?></div>
         <div class="currentContent" id="current_c">
-<nav class="bl-b4-nav" aria-label="Course navigation"><a href="teacher_courses.php">&larr; All courses</a><span>Teacher workspace</span></nav>
+<nav class="bl-b4-nav" aria-label="Course navigation"><a href="teacher_courses.php">&larr; All courses</a><a href="teacher_content.php?course_id=<?= (int)$course_id ?>">Content management</a><span>Teacher workspace</span></nav>
 <?php bl_course_notice_html(); ?>
             <!--  -->
             <h2 style="padding: 1rem;">Existing Lessons</h2>
@@ -219,7 +178,7 @@ bl_session_guard($conn, 'teacher');
                     </tr>
                     <tr>
                         <td colspan="4" style="text-align: right;">
-                            <button type="submit" name="add_lesson" id="add_lesson">Add Lesson</button>
+                            <label>Publication <select name="published"><option value="0">Draft</option><option value="1">Published</option></select></label><button type="submit" name="add_lesson" id="add_lesson">Add Lesson</button>
                         </td>
                     </tr>
                 </table>
@@ -312,7 +271,7 @@ bl_session_guard($conn, 'teacher');
                         <label for="task_file">Task File:</label>
                         <input type="file" name="task_file" id="task_file" required>
 
-                        <button type="submit" name="add_task" id="add_task_btn">Add Task</button>
+                        <label>Publication <select name="published"><option value="0">Draft</option><option value="1">Published</option></select></label><button type="submit" name="add_task" id="add_task_btn">Add Task</button>
                         <input type="reset">
                     </form>
                 </div>

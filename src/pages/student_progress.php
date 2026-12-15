@@ -22,10 +22,10 @@ $notice=$_SESSION['bl_progress_notice']??'';unset($_SESSION['bl_progress_notice'
 try {
     $selected=null;$lessons=[];$courses=[];
     if($course!==null){
-        $selected=bl_progress_rows($conn,'SELECT c.id,c.course_name FROM courses c WHERE c.id=? AND EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)','ii',[$course,$student])[0]??null;
+        $selected=bl_progress_rows($conn,'SELECT c.id,c.course_name,c.archived_at FROM courses c WHERE c.id=? AND EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)','ii',[$course,$student])[0]??null;
         if(!$selected)bl_course_abort(403,'Course unavailable.');
         $lessons=bl_progress_rows($conn,bl_progress_lessons_sql(),'iiii',[$student,$course,$student,($page-1)*30]);
-        $counts=bl_progress_rows($conn,'SELECT COUNT(l.id) AS lesson_count,COUNT(p.lesson_id) AS completed_count FROM lessons l LEFT JOIN lesson_completion p ON p.lesson_id=l.id AND p.user_id=? WHERE l.course_id=? AND EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=l.course_id AND ec.user_id=?)','iii',[$student,$course,$student])[0];
+        $counts=bl_progress_rows($conn,'SELECT COUNT(l.id) AS lesson_count,COUNT(p.lesson_id) AS completed_count FROM lessons l LEFT JOIN lesson_completion p ON p.lesson_id=l.id AND p.user_id=? WHERE l.course_id=? AND l.published=1 AND EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=l.course_id AND ec.user_id=?)','iii',[$student,$course,$student])[0];
         $more=count($lessons)>30 && $page<10000;$lessons=array_slice($lessons,0,30);
     }else{
         $courses=bl_progress_rows($conn,bl_progress_courses_sql(),'iii',[$student,$student,($page-1)*20]);

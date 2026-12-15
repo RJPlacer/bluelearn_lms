@@ -16,8 +16,8 @@ function bl_calendar_bounds(string $month): array {
 function bl_calendar_sql(string $role,string $kind,bool $counts): string {
     if(!in_array($role,['teacher','student'],true)||bl_calendar_kind($kind)!==$kind)throw new InvalidArgumentException('Invalid calendar scope');
     $scope=$role==='teacher'?'c.teacher_id=?':'EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)';
-    $task="SELECT 'task' AS kind,t.id AS item_id,c.id AS course_id,c.course_name,t.task_name AS title,t.task_deadline AS due_at,t.status AS task_status FROM tasks t JOIN courses c ON c.id=t.course_id WHERE $scope AND t.task_deadline>=? AND t.task_deadline<?";
-    $lesson="SELECT 'lesson' AS kind,l.id AS item_id,c.id AS course_id,c.course_name,l.title,l.deadline AS due_at,NULL AS task_status FROM lessons l JOIN courses c ON c.id=l.course_id WHERE $scope AND l.deadline>=? AND l.deadline<?";
+    $task="SELECT 'task' AS kind,t.id AS item_id,c.id AS course_id,c.course_name,t.task_name AS title,t.task_deadline AS due_at,t.status AS task_status FROM tasks t JOIN courses c ON c.id=t.course_id WHERE $scope".($role==='student'?' AND t.published=1':'')." AND t.task_deadline>=? AND t.task_deadline<?";
+    $lesson="SELECT 'lesson' AS kind,l.id AS item_id,c.id AS course_id,c.course_name,l.title,l.deadline AS due_at,NULL AS task_status FROM lessons l JOIN courses c ON c.id=l.course_id WHERE $scope".($role==='student'?' AND l.published=1':'')." AND l.deadline>=? AND l.deadline<?";
     $union=$kind==='task'?$task:($kind==='lesson'?$lesson:$task.' UNION ALL '.$lesson);
     return $counts?'SELECT DATE(due_at) AS day,COUNT(*) AS total FROM ('.$union.') calendar_items GROUP BY DATE(due_at) ORDER BY day':'SELECT * FROM ('.$union.') calendar_items ORDER BY due_at,course_id,kind,item_id LIMIT 31 OFFSET ?';
 }

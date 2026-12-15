@@ -8,10 +8,10 @@ if (!preg_match('/^[0-9]{6}$/D',$code)) { bl_course_notice('Enter a valid six-di
 try {
     $conn->begin_transaction();
     // Serialize concurrent enrollments by locking the course row, and reject ambiguous legacy codes.
-    $stmt=$conn->prepare('SELECT id,teacher_id,course_name,course_description FROM courses WHERE course_code=? FOR UPDATE');
+    $stmt=$conn->prepare('SELECT id,teacher_id,course_name,course_description,archived_at FROM courses WHERE course_code=? FOR UPDATE');
     $stmt->bind_param('s',$code); $stmt->execute(); $result=$stmt->get_result();
     if ($result->num_rows!==1) { $stmt->close(); $conn->rollback(); bl_course_notice('Course code unavailable. Ask your teacher for the correct code.'); bl_auth_redirect('home.php'); }
-    $row=$result->fetch_assoc(); $stmt->close();
+    $row=$result->fetch_assoc(); $stmt->close(); if($row['archived_at']!==null){$conn->rollback();bl_course_notice('This course is archived.');bl_auth_redirect('home.php');}
     $course=(int)$row['id']; $teacher=(int)$row['teacher_id']; $name=$row['course_name']; $description=$row['course_description'];
     $stmt=$conn->prepare('SELECT enrolled_id FROM enrolled_course WHERE user_id=? AND course_id=? LIMIT 1');
     $stmt->bind_param('ii',$student,$course); $stmt->execute(); $existing=$stmt->get_result()->fetch_assoc(); $stmt->close();

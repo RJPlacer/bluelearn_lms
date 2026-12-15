@@ -119,10 +119,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 1rem;
         }
     </style>
-</head>
-<body>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
+<body class="bl-v-recovery">
     <div id="header">
-        <img src="../images/logo.png" alt="logo no bg" id="logo">
+        <img src="branding_image.php?kind=logo" alt="logo no bg" id="logo">
         <h1 id="title">BlueLEARN</h1>
         <div class="container-navs">
             <a href="index.php" class="menu_icons_a"><i class="fa-solid fa-house"></i> HOME</a>

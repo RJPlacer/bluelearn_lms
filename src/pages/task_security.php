@@ -32,9 +32,9 @@ function bl_task_submit(mysqli $conn,int $course,int $student): void {
     try {
         $conn->begin_transaction();
         // All new submissions and teacher task mutations serialize on the course row.
-        $stmt=$conn->prepare('SELECT id FROM courses WHERE id=? FOR UPDATE'); $stmt->bind_param('i',$course); $stmt->execute(); $exists=$stmt->get_result()->fetch_assoc(); $stmt->close(); if (!$exists) { throw new RuntimeException('Course unavailable'); }
+        $stmt=$conn->prepare('SELECT id FROM courses WHERE id=? AND archived_at IS NULL FOR UPDATE'); $stmt->bind_param('i',$course); $stmt->execute(); $exists=$stmt->get_result()->fetch_assoc(); $stmt->close(); if (!$exists) { throw new RuntimeException('Course unavailable'); }
         bl_course_member($conn,$course,$student);
-        $stmt=$conn->prepare("SELECT id FROM tasks WHERE id=? AND course_id=? AND status='unlocked' AND (task_deadline IS NULL OR task_deadline>=NOW()) FOR UPDATE"); $stmt->bind_param('ii',$id,$course); $stmt->execute(); $allowed=$stmt->get_result()->fetch_assoc(); $stmt->close(); if (!$allowed) { throw new RuntimeException('Task unavailable'); }
+        $stmt=$conn->prepare("SELECT id FROM tasks WHERE id=? AND course_id=? AND published=1 AND status='unlocked' AND (task_deadline IS NULL OR task_deadline>=NOW()) FOR UPDATE"); $stmt->bind_param('ii',$id,$course); $stmt->execute(); $allowed=$stmt->get_result()->fetch_assoc(); $stmt->close(); if (!$allowed) { throw new RuntimeException('Task unavailable'); }
         $stmt=$conn->prepare('SELECT id FROM task_submissions WHERE task_id=? AND user_id=? LIMIT 1'); $stmt->bind_param('ii',$id,$student); $stmt->execute(); $existing=$stmt->get_result()->fetch_assoc(); $stmt->close();
         if ($existing) { $conn->rollback(); bl_course_notice('A submission already exists for this task.'); bl_auth_redirect('student_tasks.php?course_id='.$course); }
         $file=bl_task_upload('submission_file','student_uploads',true);

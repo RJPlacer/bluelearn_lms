@@ -2,6 +2,7 @@
 require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__.'/backend_review.php';
 require_once __DIR__ . '/course_security.php';
+require_once dirname(__DIR__).'/app/Learning/Content.php';
 bl_auth_session();
 bl_auth_session();
 include("connection.php");
@@ -24,7 +25,8 @@ if (($_SERVER['REQUEST_METHOD']??'')==='POST') {
                     if (!$used) { break; }
                 }
                 if ($used) { throw new RuntimeException('No course code available'); }
-                $stmt=$conn->prepare('INSERT INTO courses (teacher_id,course_name,course_description,course_code) VALUES (?,?,?,?)'); $stmt->bind_param('isss',$teacher_id,$name,$desc,$code); $stmt->execute(); $stmt->close();
+                $conn->begin_transaction();
+                $stmt=$conn->prepare('INSERT INTO courses (teacher_id,course_name,course_description,course_code) VALUES (?,?,?,?)'); $stmt->bind_param('isss',$teacher_id,$name,$desc,$code); $stmt->execute(); $id=$stmt->insert_id; $stmt->close(); bl_content_revision($conn,$id,$teacher_id,'course',$id,'create'); $conn->commit();
             } finally { $conn->query("SELECT RELEASE_LOCK('bluelearn_course_codes')"); }
             bl_course_notice('Course added successfully.');
         } elseif (isset($_POST['update_course'])) {
@@ -34,13 +36,13 @@ if (($_SERVER['REQUEST_METHOD']??'')==='POST') {
             if ($name==='') { $name=$old['course_name']; } else { $name=bl_course_text('course_name',100); }
             if ($desc==='') { $desc=$old['course_description']; } else { $desc=bl_course_text('course_description',255); }
             $stmt=$conn->prepare('UPDATE courses SET course_name=?,course_description=? WHERE id=? AND teacher_id=?'); $stmt->bind_param('ssii',$name,$desc,$id,$teacher_id); $stmt->execute(); $stmt->close();
-            $stmt=$conn->prepare('UPDATE enrolled_course SET course_name=?,course_desc=? WHERE course_id=? AND teacher_id=?'); $stmt->bind_param('ssii',$name,$desc,$id,$teacher_id); $stmt->execute(); $stmt->close(); $conn->commit();
+            $stmt=$conn->prepare('UPDATE enrolled_course SET course_name=?,course_desc=? WHERE course_id=? AND teacher_id=?'); $stmt->bind_param('ssii',$name,$desc,$id,$teacher_id); $stmt->execute(); $stmt->close(); bl_content_revision($conn,$id,$teacher_id,'course',$id,'metadata'); $conn->commit();
             bl_course_notice('Course updated successfully.');
         } elseif (isset($_POST['delete_course'])) {
             $id=bl_course_id($_POST['id']??null); $conn->begin_transaction(); bl_course_owner($conn,$id,$teacher_id,true);
             // Avoid silent cascading deletion of academic records. Delete only empty courses.
-            $stmt=$conn->prepare('SELECT (EXISTS(SELECT 1 FROM enrolled_course WHERE course_id=?) OR EXISTS(SELECT 1 FROM lessons WHERE course_id=?) OR EXISTS(SELECT 1 FROM tasks WHERE course_id=?) OR EXISTS(SELECT 1 FROM grades WHERE course_id=?) OR EXISTS(SELECT 1 FROM final_grades WHERE course_id=?)) AS occupied');
-            $stmt->bind_param('iiiii',$id,$id,$id,$id,$id); $stmt->execute(); $occupied=(int)$stmt->get_result()->fetch_assoc()['occupied']; $stmt->close();
+            $stmt=$conn->prepare('SELECT (EXISTS(SELECT 1 FROM enrolled_course WHERE course_id=?) OR EXISTS(SELECT 1 FROM lessons WHERE course_id=?) OR EXISTS(SELECT 1 FROM tasks WHERE course_id=?) OR EXISTS(SELECT 1 FROM grades WHERE course_id=?) OR EXISTS(SELECT 1 FROM final_grades WHERE course_id=?) OR EXISTS(SELECT 1 FROM quizzes WHERE course_id=?) OR EXISTS(SELECT 1 FROM course_modules WHERE course_id=?)) AS occupied');
+            $stmt->bind_param('iiiiiii',$id,$id,$id,$id,$id,$id,$id); $stmt->execute(); $occupied=(int)$stmt->get_result()->fetch_assoc()['occupied']; $stmt->close();
             if ($occupied) { $conn->rollback(); bl_course_notice('Courses with enrollments, lessons, tasks or grades cannot be deleted.'); bl_auth_redirect('teacher_courses.php'); }
             $stmt=$conn->prepare('DELETE FROM courses WHERE id=? AND teacher_id=?'); $stmt->bind_param('ii',$id,$teacher_id); $stmt->execute(); $stmt->close(); $conn->commit(); bl_course_notice('Empty course deleted.');
         } else { bl_course_abort(400,'Unknown course action.'); }

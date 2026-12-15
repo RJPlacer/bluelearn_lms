@@ -5,15 +5,11 @@ $visibleBlocked = count(array_filter($users, static fn($row) => (bool)$row['is_b
 $visibleVerified = count(array_filter($users, static fn($row) => (bool)$row['is_verified']));
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration | BlueLearn</title><link rel="stylesheet" href="../css/bluelearn-ui.css"><link rel="stylesheet" href="../css/admin-dashboard.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administration | BlueLearn</title><link rel="stylesheet" href="../css/bluelearn-ui.css"><link rel="stylesheet" href="../css/admin-dashboard.css"><link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
 <body class="bl-ui bl-admin-dashboard">
 <a class="bl-skip" href="#main">Skip to content</a>
 <div class="bl-admin-layout">
-<aside class="bl-admin-sidebar">
-    <a class="bl-brand" href="admin_dashboard.php"><img src="branding_image.php?kind=logo" alt=""> <span>BlueLearn<small>Administration</small></span></a>
-    <nav aria-label="Administration"><a href="admin_dashboard.php" aria-current="page">Overview</a><a href="#accounts">Accounts</a><a href="#appearance">System appearance</a><a href="admin_branding.php">Logo &amp; slideshow</a><a href="admin_reports.php">Reports &amp; analytics</a></nav>
-    <a class="bl-public-link" href="index.php">View public website &rarr;</a>
-</aside>
+<?php require_once __DIR__.'/PortalChrome.php'; bl_visual_sidebar('admin','admin_dashboard.php'); ?>
 <div class="bl-admin-main">
 <header class="bl-admin-top"><span class="bl-muted">Administration / Overview</span><div class="bl-actions"><span class="bl-admin-user"><?= bl_admin_e($admin['username']) ?></span><form method="post"><?= bl_admin_token() ?><button class="bl-button bl-button-secondary" type="submit" name="action" value="logout">Sign out</button></form></div></header>
 <main id="main" tabindex="-1" class="bl-admin-content">

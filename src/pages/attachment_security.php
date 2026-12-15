@@ -43,7 +43,7 @@ function bl_attachment_record(mysqli $conn,string $kind,int $id,array $me): ?arr
     $role=$me['role']; $uid=(int)$me['id'];
     if (!in_array($role,['student','teacher'],true)) return null;
     if ($kind==='lesson' || $kind==='task') {
-        $sql=$kind==='lesson' ? 'SELECT l.file_path,c.id AS course_id,c.teacher_id FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?' : 'SELECT t.file_path,c.id AS course_id,c.teacher_id FROM tasks t JOIN courses c ON c.id=t.course_id WHERE t.id=?';
+        $sql=$kind==='lesson' ? 'SELECT l.file_path,l.published,c.id AS course_id,c.teacher_id FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=?' : 'SELECT t.file_path,t.published,c.id AS course_id,c.teacher_id FROM tasks t JOIN courses c ON c.id=t.course_id WHERE t.id=?';
     } elseif ($kind==='submission') {
         $sql='SELECT s.file_path,s.user_id,c.id AS course_id,c.teacher_id FROM task_submissions s JOIN tasks t ON t.id=s.task_id JOIN courses c ON c.id=t.course_id WHERE s.id=?';
     } else { return null; }
@@ -52,6 +52,7 @@ function bl_attachment_record(mysqli $conn,string $kind,int $id,array $me): ?arr
     if ($role==='teacher') { if ((int)$row['teacher_id']!==$uid) return null; }
     else {
         if ($kind==='submission' && (int)$row['user_id']!==$uid) return null;
+        if ($kind!=='submission' && (int)$row['published']!==1) return null;
         $course=(int)$row['course_id'];
         $st=$conn->prepare('SELECT 1 FROM enrolled_course WHERE course_id=? AND user_id=? LIMIT 1'); $st->bind_param('ii',$course,$uid); $st->execute(); $allowed=$st->get_result()->fetch_row(); $st->close();
         if (!$allowed) return null;

@@ -36,9 +36,9 @@ def main():
                             "`receiver_id_fk` (`receiver_id`)")
     if before == full or "read_at" in before:
         raise RuntimeError("The historical baseline needs to be updated with the consolidated schema.")
-    migrations = sorted((config/"migrations").glob("00[1-9]_*.sql"))
-    if len(migrations) != 9:
-        raise RuntimeError("Expected migrations 001 through 009.")
+    migrations = sorted((config/"migrations").glob("00[1-9]_*.sql")) + sorted((config/"migrations").glob("010_*.sql"))
+    if len(migrations) != 10:
+        raise RuntimeError("Expected migrations 001 through 010.")
 
     run = "bluelearn_ci_" + uuid.uuid4().hex
     fresh = run + "_fresh"
@@ -74,7 +74,7 @@ def main():
         for label, query in comparisons:
             if mysql(query, fresh) != mysql(query, upgraded):
                 raise RuntimeError(f"Fresh and upgraded {label} differ.")
-        print("PASS: MariaDB fresh schema and migrations 001–009 agree. Upgrade preserved the fixture.")
+        print("PASS: MariaDB fresh schema and migrations 001–010 agree. Upgrade preserved the fixture.")
     finally:
         for database in reversed(created):
             mysql(f"DROP DATABASE `{database}`")

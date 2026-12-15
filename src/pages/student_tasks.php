@@ -22,7 +22,7 @@ bl_session_guard($conn, 'student');
     $course = $course_result->fetch_assoc();
 
     // Fetch lesson data
-    $lesson_query = "SELECT * FROM lessons WHERE course_id = ?";
+    $lesson_query = "SELECT * FROM lessons WHERE course_id = ? AND published=1 ORDER BY content_position,id";
     $lesson_stmt = $conn->prepare($lesson_query);
     $lesson_stmt->bind_param("i", $course_id);
     $lesson_stmt->execute();
@@ -163,7 +163,7 @@ bl_session_guard($conn, 'student');
     <link rel="stylesheet" href="../css/course-workspace.css">
 <link rel="stylesheet" href="../css/b8-responsive.css">
 <script src="../js/b8-accessibility.js" defer></script>
-</head>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
 <?php include("get_normalmode_colors.php"); include("getUserProfile.php");?>
 <body id="homebody" class="bl-b8-portal bl-course-legacy">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
@@ -175,36 +175,12 @@ bl_session_guard($conn, 'student');
     </div>
     <div class="mainContent">
         <!--The class menuNav is for the opacity disappearing in script-->
-        <div class="menuDiv" id="menuDivID">
-            <a href="home.php" class="menuNav">
-                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
-                <p>Dashboard</p>
-            </a>
-            <a href="student_enrolled_courses.php" class="menuNav" id="course_div">
-                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
-                <p>Courses</p>
-            </a>
-            <a href="message.php" class="menuNav">
-                <img src="../images/msg_icon.png" alt="message" class="image_icon">
-                <p>Message</p>
-            </a>
-        </div>
-        <div id="profileDivID">
-            <a href="account_settings.php">
-                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
-                <p>Account Settings</p>
-            </a>
-            <button id="logoutbtn" onclick="window.location.href='create_new_stud_pass.php'">
-                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Change Password</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Logout</p>
-            </button>
-        </div>
+        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;"><?php bl_visual_nav('student','student_tasks.php',true); ?></div>
+        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('student'); ?></div>
         <div class="currentContent" id="current_c">
 <nav class="bl-b4-nav" aria-label="Course navigation"><a href="student_enrolled_courses.php">&larr; All courses</a><span>Student workspace</span></nav><?php bl_course_notice_html(); ?>
+<?php if($course['archived_at']!==null): ?><p role="status">Archived course: published materials and existing results remain available, but new submissions are closed.</p><?php endif; ?>
+<?php foreach(['objectives'=>'Course objectives','learning_outcomes'=>'Learning outcomes'] as $field=>$label): if(!empty($course[$field])): ?><section class="bl-card"><h3><?= $label ?></h3><p style="white-space:pre-wrap"><?= htmlspecialchars($course[$field],ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8') ?></p></section><?php endif; endforeach; ?>
             <div style="text-align: center; color: white; background-color: #134B70; padding: 1rem; font-size: 14px;">
                 <h1>Manage Tasks for <?= htmlspecialchars($course['course_name']) ?></h1>
                 <p style="padding: 0.5rem 0;">View your Tasks and Submit your file before the Deadline</p>
@@ -250,8 +226,8 @@ bl_session_guard($conn, 'student');
                     ts.id, ts.file_path, ts.submitted_at, ts.grade, t.file_path AS task_attachment
                     FROM tasks t
                     LEFT JOIN task_submissions ts ON t.id = ts.task_id AND ts.user_id = ?
-                    WHERE t.course_id = ?
-                    ORDER BY t.task_deadline ASC
+                    WHERE t.course_id = ? AND t.published=1
+                    ORDER BY t.content_position,t.task_deadline ASC,t.id
                 ";
                 $tasks_stmt = $conn->prepare($sql);
                 $tasks_stmt->bind_param("ii", $user_id, $course_id);
@@ -284,7 +260,8 @@ bl_session_guard($conn, 'student');
                                 <td>
                                 <?php if (!empty($task['task_attachment'])): ?><p><a href="download_attachment.php?kind=task&amp;id=<?= (int)$task['task_id'] ?>">Download task instructions</a></p><?php endif; ?>
                                 <?php if (!empty($task['id']) && !empty($task['file_path'])): ?><p><a href="download_attachment.php?kind=submission&amp;id=<?= (int)$task['id'] ?>">Download your submission</a></p><?php endif; ?>
-                                <?php if ($task['status'] === 'locked'): ?>
+                                <?php if ($course['archived_at'] !== null): ?><p>Archived course. New submissions are closed.</p>
+                                <?php elseif ($task['status'] === 'locked'): ?>
                                     <h3 style="color: red;">Submission is Locked</h3>
                                 <?php elseif (!empty($task['task_deadline']) && strtotime($task['task_deadline']) < time() && empty($task['file_path'])): ?>
 <h3>Submission deadline passed</h3>
@@ -315,7 +292,7 @@ bl_session_guard($conn, 'student');
                     <h2 class="sub_title" style="padding: 1rem;">Your Progress</h2>
                     <?php
                     // Calculate progress
-                    $total_tasks_query = "SELECT COUNT(*) as total_tasks FROM tasks WHERE course_id = ?";
+                    $total_tasks_query = "SELECT COUNT(*) as total_tasks FROM tasks WHERE course_id = ? AND published=1";
                     $total_tasks_stmt = $conn->prepare($total_tasks_query);
                     $total_tasks_stmt->bind_param("i", $course_id);
                     $total_tasks_stmt->execute();
@@ -326,7 +303,7 @@ bl_session_guard($conn, 'student');
                         SELECT COUNT(DISTINCT ts.task_id) as submitted_tasks 
                         FROM task_submissions ts 
                         JOIN tasks t ON ts.task_id = t.id 
-                        WHERE ts.user_id = ? AND t.course_id = ?
+                        WHERE ts.user_id = ? AND t.course_id = ? AND t.published=1
                     ";
                     $submitted_tasks_stmt = $conn->prepare($submitted_tasks_query);
                     $submitted_tasks_stmt->bind_param("ii", $user_id, $course_id);

@@ -16,18 +16,9 @@ require_once __DIR__.'/backend_review.php';
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
     <script src="https://kit.fontawesome.com/7b5f352106.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="../css/b8-responsive.css">
-</head>
-<body class="bl-b8-public">
-    <div id="header">
-        <img src="<?= bl_ui_brand_url('logo') ?>" alt="logo no bg" id="logo">
-        <h1 id="title">BlueLEARN</h1>
-        <span id="menu_logo" onclick="displayNav()">&#9776;</span>
-        <div class="container-navs" id="menu">
-            <a href="index.php" class="menu_icons_a"><i class="fa-solid fa-house"></i> HOME</a>
-            <a href="about.php" class="menu_icons_a"><i class="fa-solid fa-circle-exclamation"></i> ABOUT</a>
-            <a href="contact_us.php" class="menu_icons_a"><i class="fa-solid fa-circle-user"></i> CONTACT</a>
-        </div>
-    </div>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
+<body class="bl-b8-public bl-v-public">
+<?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; bl_visual_public_header('about.php'); ?>
     <div class="container">
         <div class="headerImage">
             <span class="eyebrow">Our Story</span>

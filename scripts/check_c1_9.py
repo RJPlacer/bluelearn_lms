@@ -13,6 +13,11 @@ INSERT INTO lessons VALUES(1,1,'Upcoming','2026-12-15 00:00:00'),(2,1,'Completed
 INSERT INTO lesson_completion VALUES(2,1),(1,2);INSERT INTO tasks VALUES(1,1,'Submitted','2026-12-15 00:00:00','unlocked'),(2,1,'Locked','2026-12-16 00:00:00','locked'),(3,2,'Other task','2026-12-15 00:00:00','unlocked');
 INSERT INTO task_submissions VALUES(1,1,1),(2,1,2),(3,3,1);INSERT INTO quizzes VALUES(1,1,'New quiz','2026-12-13 00:00:00'),(2,1,'Attempted','2026-12-12 00:00:00'),(3,1,'Draft',NULL),(4,2,'Foreign quiz','2026-12-13 00:00:00');INSERT INTO quiz_attempts VALUES(2,1),(1,2);
 INSERT INTO assignment_feedback VALUES(1,'2026-12-11 00:00:00'),(1,'2026-12-13 00:00:00'),(2,'2026-12-13 00:00:00'),(3,'2026-12-13 00:00:00');''')
+db.execute('ALTER TABLE lessons ADD COLUMN published INT DEFAULT 1')
+db.execute('ALTER TABLE tasks ADD COLUMN published INT DEFAULT 1')
+db.execute('ALTER TABLE quizzes ADD COLUMN content_position INT DEFAULT 0')
+db.execute('ALTER TABLE courses ADD COLUMN archived_at TEXT DEFAULT NULL')
+
 def run(k):
     r=q[k];assert len(r['args'])==len(r['types']);return [dict(x) for x in db.execute(r['sql'],r['args'])] if r['sql'] else []
 s=run('student-all');assert len(s)==6,s
@@ -22,7 +27,7 @@ assert [r['kind'] for r in run('student-updates')]==['feedback','quiz'] # same d
 assert len(run('student-upcoming'))==3 and len(run('student-past'))==1
 assert len(run('teacher-all'))==6 and not run('teacher-updates')
 assert not any(r['kind'] in ('quiz','feedback') for r in run('teacher-all'))
-db.executemany('INSERT INTO lessons VALUES(?,?,?,?)',[(i,1,'Extra','2026-12-20 00:00:00') for i in range(10,50)])
+db.executemany('INSERT INTO lessons(id,course_id,title,deadline) VALUES(?,?,?,?)',[(i,1,'Extra','2026-12-20 00:00:00') for i in range(10,50)])
 f=run('student-upcoming');g=run('page2');assert len(f)==31 and len(g)==13 and not {(x['kind'],x['item_id']) for x in f[:30]}&{(x['kind'],x['item_id']) for x in g}
 code='''require $argv[1];if(bl_notifications_filter([])!=='all'||bl_notifications_bounds('2024-02-28 00:00:00')[2]!=='2024-03-06 00:00:00')exit(1);try{bl_notifications_bounds('2026-02-30 00:00:00');exit(2);}catch(RuntimeException $e){}'''
 subprocess.run([a.php,'-r',code,helper],check=True)

@@ -19,11 +19,11 @@ SELECT * FROM (
     FROM tasks t JOIN courses c ON c.id=t.course_id
     LEFT JOIN (SELECT task_id,COUNT(*) AS submission_count FROM task_submissions
                WHERE user_id=? GROUP BY task_id) s ON s.task_id=t.id
-    WHERE EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)
+    WHERE t.published=1 AND EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)
     UNION ALL
     SELECT 'lesson',l.id,c.id,c.course_name,l.title,l.deadline,'lesson'
     FROM lessons l JOIN courses c ON c.id=l.course_id
-    WHERE EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)
+    WHERE l.published=1 AND EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)
 ) planner
 WHERE (?='all' OR state=?)
 ORDER BY CASE WHEN due_at IS NULL THEN 1 ELSE 0 END, due_at, course_id, kind, item_id

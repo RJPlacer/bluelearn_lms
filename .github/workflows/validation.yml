@@ -61,6 +61,8 @@ jobs:
           MYSQL_PWD="$BLUELEARN_CI_DB_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --port="$BLUELEARN_DB_PORT" --user=root bluelearn_ci < config/database/schema.sql
           php scripts/check_learning_schema.php
           php scripts/check_c1_11_database.php
+          python -B scripts/setup_local.py --apply
+          python -B scripts/check_c2_1.py --mysql mysql --port "$BLUELEARN_DB_PORT" --http
 
   dependency-audit:
     runs-on: ubuntu-latest

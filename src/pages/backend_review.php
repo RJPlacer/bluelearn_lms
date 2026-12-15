@@ -21,7 +21,7 @@ function bl_review_student_scores(mysqli $conn,int $student): mysqli_result {
                  COALESCE(s.submissions,0) AS submissions,s.earned
           FROM tasks t JOIN courses c ON c.id=t.course_id JOIN users u ON u.id=c.teacher_id
           LEFT JOIN (SELECT task_id,COUNT(*) AS submissions,MAX(grade) AS earned FROM task_submissions WHERE user_id=? GROUP BY task_id) s ON s.task_id=t.id
-          WHERE EXISTS(SELECT 1 FROM enrolled_course e WHERE e.course_id=c.id AND e.user_id=?)
+          WHERE t.published=1 AND EXISTS(SELECT 1 FROM enrolled_course e WHERE e.course_id=c.id AND e.user_id=?)
           ORDER BY c.course_name,c.id,t.task_deadline,t.id";
     $st=$conn->prepare($sql);$st->bind_param('ii',$student,$student);$st->execute();$result=$st->get_result();$st->close();return $result;
 }

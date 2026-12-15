@@ -42,7 +42,7 @@ bl_session_guard($conn, 'student');
     <script src="https://kit.fontawesome.com/7b5f352106.js" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="../css/b8-responsive.css">
 <script src="../js/b8-accessibility.js" defer></script>
-</head>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
 <style>
     .custom-file-input::file-selector-button, #uploadfile, #saveBtn {
         padding: 10px 20px;
@@ -186,34 +186,8 @@ bl_session_guard($conn, 'student');
         </div>
     </div>
     <div class="mainContent">
-        <div class="menuDiv" id="menuDivID">
-            <a href="home.php" class="menuNav">
-                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
-                <p>Dashboard</p>
-            </a>
-            <a href="student_enrolled_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
-                <p>Courses</p>
-            </a>
-            <a href="message.php" class="menuNav">
-                <img src="../images/msg_icon.png" alt="message" class="image_icon">
-                <p>Message</p>
-            </a>
-        </div>
-        <div id="profileDivID">
-            <a href="" class="profileNav">
-                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
-                <p>Account Settings</p>
-            </a>
-            <button id="logoutbtn" onclick="window.location.href='create_new_stud_pass.php'">
-                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Change Password</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Logout</p>
-            </button>
-        </div>
+        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;"><?php bl_visual_nav('student','account_settings.php',true); ?></div>
+        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('student'); ?></div>
         <div class="currentContent" id="current_c"><?php if(isset($_SESSION['bl_profile_notice'])): ?><p role="status" style="padding:1rem"><?= bl_backend_e($_SESSION['bl_profile_notice']) ?></p><?php unset($_SESSION['bl_profile_notice']); endif; ?>
 
             <h1 class="subtitle">Account Information</h1>

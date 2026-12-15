@@ -58,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             cursor: pointer;
         }
     </style>
-</head>
-<body>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
+<body class="bl-v-recovery">
     <div id="header">
         <img src="<?= bl_ui_brand_url('logo') ?>" alt="logo no bg" id="logo">
         <h1 id="title">BlueLearn</h1>

@@ -121,7 +121,7 @@ $tasksResult = $stmt->get_result();
     </style>
 <link rel="stylesheet" href="../css/b8-responsive.css">
 <script src="../js/b8-accessibility.js" defer></script>
-</head>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
 <?php include("get_normalmode_colors.php"); include("getUserProfile.php"); include("getUsers.php");?>
 <body id="homebody" class="bl-b8-portal">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
@@ -132,54 +132,8 @@ $tasksResult = $stmt->get_result();
         </div>
     </div>
     <div class="mainContent">
-        <div class="menuDiv" id="menuDivID" style="float: left;height: 100vh;">
-            <a href="teacher_home.php" class="menuNav">
-                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
-                <p>Dashboard</p>
-            </a>
-            <!-- <a href="" class="menuNav">
-                <img src="../images/history_icon.png" alt="History" class="image_icon">
-                <p>History</p>
-            </a> -->
-            <a href="teacher_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
-                <p>Courses</p>
-            </a>
-            <!-- <a href="" class="menuNav">
-                <img src="../images/help_icon.png" alt="Help" class="image_icon">
-                <p>Help</p>
-            </a> -->
-            <a href="teacher_message.php" class="menuNav">
-                <img src="../images/msg_icon.png" alt="message" class="image_icon" style="height: 75px;">
-                <p>Message</p>
-            </a>
-            <a href="teacher_grade_courses.php" class="menuNav">
-                <img src="../images/grade_icon.png" alt="grade" class="image_icon" style="height: 75px;">
-                <p>Grade</p>
-            </a>
-            <a href="announcements.php" class="menuNav">
-                <img src="../images/announcement_icon.png" alt="announcement" class="image_icon" style="height: 60px;">
-                <p>Announcements</p>
-            </a>
-        </div>
-        <div id="profileDivID">
-            <a href="teacher_account_settings.php">
-                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
-                <p>Account Settings</p>
-            </a>
-            <button id="logoutbtn" onclick="window.location.href='forgot_password.php'">
-                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Change Password</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='unblock_acc.php'">
-                <img src="../images/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
-                <p>Block/Unblock</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Logout</p>
-            </button>
-        </div>
+        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;float: left;height: 100vh;"><?php bl_visual_nav('teacher','teacher_grading.php',true); ?></div>
+        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('teacher'); ?></div>
         <div class="currentContent" style="float: left; overflow: hidden;position: relative; z-index: 1;" id="current_c">
             <div class="content_header">
                 <h1>Student Progress Tracker</h1>

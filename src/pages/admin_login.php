@@ -30,10 +30,5 @@ if ($method==='POST') {
         }
     }
 } elseif($method!=='GET'){bl_admin_abort(405,'Method not allowed.');}
-bl_admin_header('Administrator sign in'); ?>
-<section style="max-width:440px;margin:auto"><p>Use an activated administrator account, not a teacher or student account.</p>
-<?php if($error): ?><p role="alert"><?= bl_admin_e($error) ?></p><?php endif; ?>
-<form method="post" action="admin_login.php"><?= bl_admin_token() ?>
-<label>Username <input name="username" autocomplete="username" maxlength="50" required></label>
-<label>Password <input type="password" name="password" autocomplete="current-password" required></label><button>Sign in</button></form>
-<p><a href="index.php">Return to BlueLearn</a></p></section><?php bl_admin_footer(); ?>
+$loginRole='admin';
+require dirname(__DIR__).'/app/Views/SignIn.php';

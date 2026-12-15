@@ -7,6 +7,9 @@ errors=[]
 for name in ['account_settings.php', 'teacher_account_settings.php', 'announcements.php', 'view_students.php', 'teacher_grading.php', 'manage_tasks.php', 'student_tasks.php', 'index.php', 'about.php', 'contact_us.php', 'login.php', 'teacher_login.php', 'registration.php', 'teacher_registration.php', 'admin_security.php']:
     p=root/'src/pages'/name
     s=p.read_text(encoding='utf-8-sig')
+    if name in ('login.php','teacher_login.php'):
+        assert 'SignIn.php' in s
+        s=(root/'src/app/Views/SignIn.php').read_text(encoding='utf-8')
     if 'b8-responsive.css' not in s or 'bl-b8-' not in s:errors.append(name+': missing B8 stylesheet or marker')
 for name in ['account_settings.php', 'teacher_account_settings.php', 'announcements.php', 'view_students.php', 'teacher_grading.php', 'manage_tasks.php', 'student_tasks.php']:
     s=(root/'src/pages'/name).read_text(encoding='utf-8-sig')

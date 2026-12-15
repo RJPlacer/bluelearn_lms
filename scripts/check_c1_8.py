@@ -20,6 +20,10 @@ INSERT INTO tasks VALUES(1,1,'Task A',NULL,'locked'),(2,1,'Task B',NULL,'unlocke
 INSERT INTO quizzes VALUES(1,1,'Quiz A','2026-01-01'),(2,1,'Draft quiz',NULL),(3,2,'Foreign quiz','2026-01-01'),(4,1,'Unassigned quiz','2026-01-01');
 INSERT INTO course_module_items VALUES(1,1,1,NULL,NULL,20),(2,1,NULL,1,NULL,10),(3,1,NULL,NULL,1,30),(4,2,2,NULL,NULL,1),(5,1,NULL,NULL,2,40),(6,3,3,NULL,NULL,1),(7,1,NULL,2,NULL,50),(8,1,NULL,NULL,3,60);
 INSERT INTO lesson_completion VALUES(1,1),(2,2); INSERT INTO task_submissions VALUES(1,2),(2,1),(2,1); INSERT INTO quiz_attempts VALUES(1,1);''')
+db.execute('ALTER TABLE lessons ADD COLUMN published INT DEFAULT 1')
+db.execute('ALTER TABLE tasks ADD COLUMN published INT DEFAULT 1')
+db.execute('ALTER TABLE quizzes ADD COLUMN content_position INT DEFAULT 0')
+
 def rows(sql,args):return [dict(x) for x in db.execute(sql,args)]
 for role,uid in [('student',1),('teacher',10)]:
     courses,modules,items,candidates,args=queries[role]

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth_security.php';
+require_once dirname(__DIR__).'/app/Learning/Content.php';
 bl_auth_session();
 // This legacy endpoint requires the same teacher ownership and CSRF checks as the UI.
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -21,10 +22,11 @@ if (!$id || !in_array($status, ['locked', 'unlocked'], true)) {
 require __DIR__ . '/connection.php';
 bl_session_guard($conn, 'teacher');
 $teacher = (int) $_SESSION['teacher_id'];
-$stmt = $conn->prepare('UPDATE tasks t JOIN courses c ON c.id = t.course_id SET t.status = ? WHERE t.id = ? AND c.teacher_id = ?');
-$stmt->bind_param('sii', $status, $id, $teacher);
-$stmt->execute();
-if ($stmt->affected_rows < 1) { http_response_code(404); exit('Task not found or unchanged'); }
-$stmt->close();
+try{
+    $row=bl_content_rows($conn,'SELECT t.course_id FROM tasks t JOIN courses c ON c.id=t.course_id WHERE t.id=? AND c.teacher_id=?','ii',[$id,$teacher])[0]??null;
+    if(!$row){http_response_code(404);exit('Task unavailable');}
+    bl_content_task_status($conn,(int)$row['course_id'],$teacher,(int)$id,$status);
+}catch(DomainException $e){http_response_code(409);exit('Task unavailable or archived');}
+catch(Throwable $e){error_log('BlueLearn: assignment status update failed');http_response_code(503);exit('Unable to update status');}
 header('Location: teacher_courses.php', true, 303);
 exit;

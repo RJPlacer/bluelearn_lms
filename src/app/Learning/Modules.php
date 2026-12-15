@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/Content.php';
 // C1.8: ordered course metadata; never changes lesson/task content or availability.
 function bl_modules_scope(string $role): string {
     if($role==='teacher')return 'c.teacher_id=?';
@@ -37,7 +38,7 @@ function bl_modules_items_sql(string $role): string {
         $other=array_diff(['lesson_id','task_id','quiz_id'],[$col]);$only=implode(' AND ',array_map(fn($x)=>'i.'.$x.' IS NULL',$other));
         $state='NULL';
         if($student)$state=match($kind){'lesson'=>"CASE WHEN EXISTS(SELECT 1 FROM lesson_completion p WHERE p.lesson_id=a.id AND p.user_id=?) THEN 'Complete' ELSE 'Not complete' END",'task'=>"CASE WHEN (SELECT COUNT(*) FROM task_submissions s WHERE s.task_id=a.id AND s.user_id=?)>1 THEN 'Review duplicate submissions' WHEN EXISTS(SELECT 1 FROM task_submissions s WHERE s.task_id=a.id AND s.user_id=?) THEN 'Submitted' ELSE 'Not submitted' END",'quiz'=>"CASE WHEN EXISTS(SELECT 1 FROM quiz_attempts q WHERE q.quiz_id=a.id AND q.user_id=?) THEN 'Submitted' ELSE 'Not submitted' END"};
-        $parts[]="SELECT i.id,i.module_id,i.position,'$kind' AS kind,a.id AS item_id,a.$title AS title,".($due?'a.'.$due:'NULL')." AS due_at,".($kind==='task'?'a.status':'NULL')." AS task_status,$state AS completion FROM course_module_items i JOIN course_modules m ON m.id=i.module_id JOIN courses c ON c.id=m.course_id JOIN $table a ON a.id=i.$col AND a.course_id=c.id WHERE $only AND c.id=? AND $scope".($student?' AND m.published=1':'').($kind==='quiz'&&$student?' AND a.published_at IS NOT NULL':'');
+        $parts[]="SELECT i.id,i.module_id,i.position,'$kind' AS kind,a.id AS item_id,a.$title AS title,".($due?'a.'.$due:'NULL')." AS due_at,".($kind==='task'?'a.status':'NULL')." AS task_status,$state AS completion FROM course_module_items i JOIN course_modules m ON m.id=i.module_id JOIN courses c ON c.id=m.course_id JOIN $table a ON a.id=i.$col AND a.course_id=c.id WHERE $only AND c.id=? AND $scope".($student?' AND m.published=1':'').($student?($kind==='quiz'?' AND a.published_at IS NOT NULL':' AND a.published=1'):'');
     }
     return 'SELECT * FROM ('.implode(' UNION ALL ',$parts).') items ORDER BY module_id,position,id LIMIT 501';
 }
@@ -47,7 +48,7 @@ function bl_modules_item_args(string $role,int $course,int $uid): array {
 function bl_modules_candidates_sql(string $role): string {
     $scope=bl_modules_scope($role);$student=$role==='student';$parts=[];
     foreach(bl_modules_kinds() as $kind=>[$table,$col,$title,$due]){
-        $parts[]="SELECT '$kind' AS kind,a.id AS item_id,a.$title AS title FROM $table a JOIN courses c ON c.id=a.course_id WHERE c.id=? AND $scope".($kind==='quiz'&&$student?' AND a.published_at IS NOT NULL':'')." AND NOT EXISTS (SELECT 1 FROM course_module_items i JOIN course_modules m ON m.id=i.module_id WHERE i.$col=a.id AND m.course_id=c.id".($student?' AND m.published=1':'').')';
+        $parts[]="SELECT '$kind' AS kind,a.id AS item_id,a.$title AS title FROM $table a JOIN courses c ON c.id=a.course_id WHERE c.id=? AND $scope".($student?($kind==='quiz'?' AND a.published_at IS NOT NULL':' AND a.published=1'):'')." AND NOT EXISTS (SELECT 1 FROM course_module_items i JOIN course_modules m ON m.id=i.module_id WHERE i.$col=a.id AND m.course_id=c.id".($student?' AND m.published=1':'').')';
     }
     return 'SELECT * FROM ('.implode(' UNION ALL ',$parts).') candidates ORDER BY title,kind,item_id LIMIT 31 OFFSET ?';
 }
@@ -55,11 +56,12 @@ function bl_modules_change(mysqli $db,int $course,int $teacher,string $action,ar
     $db->begin_transaction();
     try {
         // Serialize module writes per owned course; verify every referenced record in the transaction.
-        if(!bl_modules_rows($db,'SELECT id FROM courses WHERE id=? AND teacher_id=? FOR UPDATE','ii',[$course,$teacher]))throw new DomainException('Course unavailable.');
+        if(!bl_modules_rows($db,'SELECT id FROM courses WHERE id=? AND teacher_id=? AND archived_at IS NULL FOR UPDATE','ii',[$course,$teacher]))throw new DomainException('Course unavailable.');
         if($action==='create'){
             $title=bl_modules_title($post['title']??null);$position=bl_modules_position($post['position']??null);
             if((int)bl_modules_rows($db,'SELECT COUNT(*) AS n FROM course_modules WHERE course_id=?','i',[$course])[0]['n']>=50)throw new DomainException('Maximum 50 modules per course.');
             bl_modules_write($db,'INSERT INTO course_modules(course_id,title,position) VALUES(?,?,?)','isi',[$course,$title,$position]);
+            $module=(int)$db->insert_id; bl_content_revision($db,$course,$teacher,'module',$module,'create');
         }elseif(in_array($action,['edit','delete','assign','remove','reorder','visibility'],true)){
             // IDs have already been validated by the controller.
             $module=(int)$post['module_id'];
@@ -72,6 +74,7 @@ function bl_modules_change(mysqli $db,int $course,int $teacher,string $action,ar
             }elseif($action==='delete'){
                 if(($post['confirm']??null)!=='1')throw new DomainException('Confirm removal of the empty module.');
                 if(bl_modules_rows($db,'SELECT id FROM course_module_items WHERE module_id=? LIMIT 1','i',[$module]))throw new DomainException('Remove all module items before deleting the module.');
+                bl_content_revision($db,$course,$teacher,'module',$module,'delete');
                 bl_modules_write($db,'DELETE FROM course_modules WHERE id=? AND course_id=?','ii',[$module,$course]);
             }elseif($action==='assign'){
                 $kind=$post['kind']??null;if(!in_array($kind,['lesson','task','quiz'],true))throw new DomainException('Invalid activity type.');
@@ -87,6 +90,7 @@ function bl_modules_change(mysqli $db,int $course,int $teacher,string $action,ar
                 if($action==='remove')bl_modules_write($db,'DELETE FROM course_module_items WHERE id=? AND module_id=?','ii',[$entry,$module]);
                 else bl_modules_write($db,'UPDATE course_module_items SET position=? WHERE id=? AND module_id=?','iii',[bl_modules_position($post['position']??null),$entry,$module]);
             }
+            if($action!=='delete'){bl_content_write($db,'UPDATE course_modules SET updated_at=CURRENT_TIMESTAMP WHERE id=? AND course_id=?','ii',[$module,$course]);bl_content_revision($db,$course,$teacher,'module',$module,$action);}
         }else throw new DomainException('Unknown module action.');
         $db->commit();
     }catch(Throwable $e){$db->rollback();throw $e;}

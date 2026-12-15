@@ -117,7 +117,7 @@ include("connection.php");
         }
     </style>
 <link rel="stylesheet" href="../css/b8-responsive.css">
-</head>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
 <body class="bl-b8-auth bl-b8-registration">
     <div class="mainContent">
         <div class="header" onmouseover="blackBgHovering('blackBg')" onmouseout="blackBgLeave('blackBg')">

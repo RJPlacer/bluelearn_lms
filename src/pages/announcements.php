@@ -97,7 +97,7 @@ $notice=$_SESSION['bl_announce_notice']??'';unset($_SESSION['bl_announce_notice'
     </style>
 <link rel="stylesheet" href="../css/b8-responsive.css">
 <script src="../js/b8-accessibility.js" defer></script>
-</head>
+<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
 
 <body id="homebg" class="bl-b8-portal">
     <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
@@ -109,46 +109,8 @@ $notice=$_SESSION['bl_announce_notice']??'';unset($_SESSION['bl_announce_notice'
     </div>
     <div class="mainContent">
         <!--The class menuNav is for the opacity disappearing in script background-color:#134B70;-->
-        <div class="menuDiv" id="menuDivID">
-            <a href="teacher_home.php" class="menuNav">
-                <img src="../images/home_image.png" alt="dashboard" class="image_icon">
-                <p>Dashboard</p>
-            </a>
-            <a href="teacher_courses.php" class="menuNav" onclick="displayCourseOpt()" id="course_div">
-                <img src="../images/course_icon_2.png" alt="Course" class="image_icon">
-                <p>Courses</p>
-            </a>
-            <a href="teacher_message.php" class="menuNav">
-                <img src="../images/msg_icon.png" alt="message" class="image_icon">
-                <p>Message</p>
-            </a>
-            <a href="teacher_grade_courses.php" class="menuNav">
-                <img src="../images/grade_icon.png" alt="grade" class="image_icon">
-                <p>Grade</p>
-            </a>
-            <a href="announcements.php" class="menuNav">
-                <img src="../images/announcement_icon.png" alt="announcement" class="image_icon">
-                <p>Announcements</p>
-            </a>
-        </div>
-        <div id="profileDivID">
-            <a href="teacher_account_settings.php">
-                <img src="../images/profile.png" alt="dashboard" class="image_icon account_set_icon">
-                <p>Account Settings</p>
-            </a>
-            <button id="logoutbtn" onclick="window.location.href='create_new_password.php'">
-                <img src="../images/change_password_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Change Password</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='unblock_acc.php'">
-                <img src="../images/block_account_icon.webp" alt="Block" class="image_icon account_set_icon">
-                <p>Block/Unblock</p>
-            </button>
-            <button id="logoutbtn" onclick="window.location.href='logout.php'">
-                <img src="../images/logout_icon.png" alt="Logout" class="image_icon account_set_icon">
-                <p>Logout</p>
-            </button>
-        </div>
+        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;"><?php bl_visual_nav('teacher','announcements.php',true); ?></div>
+        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('teacher'); ?></div>
         <div class="currentContent" id="current_c">
 <section style="padding:1rem">
 <h2>Existing Announcements</h2>

@@ -16,8 +16,8 @@ function bl_resources_page($value): int {
 function bl_resources_sql(string $role,string $kind): string {
     if (!in_array($role,['student','teacher'],true) || !in_array($kind,['all','lesson','task'],true)) throw new InvalidArgumentException('Invalid resource scope');
     $scope=$role==='teacher'?'c.teacher_id=?':'EXISTS (SELECT 1 FROM enrolled_course ec WHERE ec.course_id=c.id AND ec.user_id=?)';
-    $lesson="SELECT 'lesson' AS kind,l.id AS item_id,c.id AS course_id,c.course_name,l.title,l.created_at,NULL AS task_status FROM lessons l JOIN courses c ON c.id=l.course_id WHERE $scope AND l.file_path IS NOT NULL AND TRIM(l.file_path)<>''";
-    $task="SELECT 'task' AS kind,t.id AS item_id,c.id AS course_id,c.course_name,t.task_name AS title,t.created_at,t.status AS task_status FROM tasks t JOIN courses c ON c.id=t.course_id WHERE $scope AND t.file_path IS NOT NULL AND TRIM(t.file_path)<>''";
+    $lesson="SELECT 'lesson' AS kind,l.id AS item_id,c.id AS course_id,c.course_name,l.title,l.created_at,NULL AS task_status FROM lessons l JOIN courses c ON c.id=l.course_id WHERE $scope".($role==='student'?' AND l.published=1':'')." AND l.file_path IS NOT NULL AND TRIM(l.file_path)<>''";
+    $task="SELECT 'task' AS kind,t.id AS item_id,c.id AS course_id,c.course_name,t.task_name AS title,t.created_at,t.status AS task_status FROM tasks t JOIN courses c ON c.id=t.course_id WHERE $scope".($role==='student'?' AND t.published=1':'')." AND t.file_path IS NOT NULL AND TRIM(t.file_path)<>''";
     $source=$kind==='all'?($lesson.' UNION ALL '.$task):($kind==='lesson'?$lesson:$task);
     return "SELECT * FROM ($source) resources WHERE (title LIKE ? ESCAPE '!' OR course_name LIKE ? ESCAPE '!') ORDER BY created_at DESC,course_id,kind,item_id LIMIT 25 OFFSET ?";
 }

@@ -7,6 +7,8 @@ assert php('require $argv[1]; echo json_encode(bl_quiz_answers([["id"=>3],["id"=
 assert php('require $argv[1]; $cases=[[3=>"X"],[4=>"A"],[3=>["A"]],[],[3=>"A",4=>"B"]]; foreach($cases as $r){try{bl_quiz_answers([["id"=>3]],$r);exit(1);}catch(DomainException $e){echo "1";}}',helper)=='11111'
 assert php('require $argv[1]; try{bl_quiz_text(" ",10);exit(1);}catch(DomainException $e){echo "1";}try{bl_quiz_text("abc",2);exit(1);}catch(DomainException $e){echo "1";}',helper)=='11'
 db=sqlite3.connect(':memory:');db.executescript('''CREATE TABLE quizzes(id INT,course_id INT,title TEXT,published_at TEXT);CREATE TABLE enrolled_course(course_id INT,user_id INT);CREATE TABLE quiz_attempts(quiz_id INT,user_id INT,submitted_at TEXT,UNIQUE(quiz_id,user_id));CREATE TABLE quiz_questions(id INT,quiz_id INT,prompt TEXT,option_a TEXT,option_b TEXT,option_c TEXT,option_d TEXT,correct_option TEXT);INSERT INTO quizzes VALUES(1,1,'Published','2026-01-01'),(2,1,'Draft',NULL),(3,2,'Other','2026-01-01');INSERT INTO enrolled_course VALUES(1,10),(1,10),(2,11);INSERT INTO quiz_attempts VALUES(1,11,'other');INSERT INTO quiz_questions VALUES(1,1,'Q','a','b','c','d','D');''')
+db.execute('ALTER TABLE quizzes ADD COLUMN content_position INT DEFAULT 0')
+
 sql=php('require $argv[1];echo bl_quiz_student_list_sql();',helper);assert db.execute(sql,(10,1,10)).fetchall()==[(1,'Published','2026-01-01',None)];assert not db.execute(sql,(10,2,10)).fetchall()
 q=php('require $argv[1];echo bl_quiz_student_questions_sql();',helper);assert db.execute(q,(1,)).fetchall()==[(1,'Q','a','b','c','d')]
 db.execute("INSERT INTO quiz_attempts VALUES(1,10,'mine')");assert db.execute(sql,(10,1,10)).fetchall()[0][-1]=='mine'

@@ -10,6 +10,9 @@ queries=json.loads(subprocess.check_output([a.php,'-r',code,helper],text=True))
 code='''require $argv[1]; if(bl_resources_pattern('a%_!')!=='%a!%!_!!%'||bl_resources_search(['x'])!==''||bl_resources_search("a\\0b")!==''||bl_resources_kind('submission')!=='all'||bl_resources_page('999999')!==10000||bl_resources_page('0')!==1)exit(1);'''
 subprocess.run([a.php,'-r',code,helper],check=True)
 db=sqlite3.connect(':memory:');db.executescript('''CREATE TABLE courses(id,course_name,teacher_id); CREATE TABLE enrolled_course(course_id,user_id); CREATE TABLE lessons(id,course_id,title,created_at,file_path); CREATE TABLE tasks(id,course_id,task_name,created_at,file_path,status); INSERT INTO courses VALUES(1,'Math',10),(2,'Science',20); INSERT INTO enrolled_course VALUES(1,1),(1,1),(2,2); INSERT INTO lessons VALUES(1,1,'A 100%','2026-01-01','private/a'),(2,1,'No file','2026-01-01',NULL),(3,2,'Foreign','2026-01-01','private/b'),(4,1,'Blank','2026-01-01',' '); INSERT INTO tasks VALUES(1,1,'Homework','2026-01-02','private/c','locked'),(2,2,'Other','2026-01-02','private/d','unlocked');''')
+db.execute('ALTER TABLE lessons ADD COLUMN published INT DEFAULT 1')
+db.execute('ALTER TABLE tasks ADD COLUMN published INT DEFAULT 1')
+
 def query(role,kind,uid,pattern='%',offset=0):
     return db.execute(queries[role+'-'+kind],[uid]*(2 if kind=='all' else 1)+[pattern,pattern,offset]).fetchall()
 for role,uid in [('student',1),('teacher',10)]:
@@ -18,7 +21,7 @@ for role,uid in [('student',1),('teacher',10)]:
     assert len(query(role,'all',uid,'%100!%%'))==1 and len(query(role,'all',uid,'%Math%'))==2
     assert not query(role,'all',999)
 assert all(r[2]==2 for r in query('student','all',2)) and all(r[2]==2 for r in query('teacher','all',20))
-db.executemany('INSERT INTO lessons VALUES(?,?,?,?,?)',[(i,1,'More','2026-01-03','private/x') for i in range(10,40)])
+db.executemany('INSERT INTO lessons(id,course_id,title,created_at,file_path) VALUES(?,?,?,?,?)',[(i,1,'More','2026-01-03','private/x') for i in range(10,40)])
 first=query('student','all',1);second=query('student','all',1,offset=24);assert len(first)==25 and len(second)==8 and not set(first[:24])&set(second)
 assert 'file_path' not in [d[0] for d in db.execute(queries['student-all'],[1,1,'%','%',0]).description]
 print('PASS: scoped resource queries, filters, literal search, duplicate enrollment, paging, no storage paths in result')

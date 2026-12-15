@@ -13,7 +13,7 @@ function bl_course_context(): int {
     return bl_course_id($_POST['course_id'] ?? $_GET['course_id'] ?? $_SESSION['course_id'] ?? null);
 }
 function bl_course_owner(mysqli $conn, int $course, int $teacher, bool $lock=false): array {
-    $stmt=$conn->prepare('SELECT id,teacher_id,course_name,course_description FROM courses WHERE id=? AND teacher_id=?'.($lock?' FOR UPDATE':''));
+    $stmt=$conn->prepare('SELECT id,teacher_id,course_name,course_description,archived_at FROM courses WHERE id=? AND teacher_id=?'.($lock?' AND archived_at IS NULL FOR UPDATE':''));
     $stmt->bind_param('ii',$course,$teacher); $stmt->execute(); $row=$stmt->get_result()->fetch_assoc(); $stmt->close();
     if (!$row) { bl_course_abort(403,'Course unavailable or not owned by your account.'); }
     return $row;

@@ -141,6 +141,7 @@ Automated checks do not replace authenticated browser testing, live MySQL verifi
 | Notifications and reminders | [C1.9](docs/C1_9_LEARNING_NOTIFICATIONS.md) |
 | Integration and regression | [C1.10](docs/C1_10_INTEGRATION_ACCEPTANCE.md) |
 | System audit and stabilization | [C1.11](docs/C1_11_SYSTEM_AUDIT.md) |
+| Advanced course content management | [C2.1](docs/C2_1_CONTENT_MANAGEMENT.md) |
 
 ## Security and privacy
 
@@ -154,7 +155,7 @@ Do not post vulnerabilities containing sensitive information in public issues.
 
 ## Project status and licensing
 
-BlueLearn LMS is under active development. C1.11 adds dependency locking, repository cleanup, access restrictions and regression checks. C1.11 dependency remediation uses the TCPDF 7 compatibility layer backed by tc-lib-pdf. The cloud dependency and synthetic-report checks are recorded in the [C1.11 audit](docs/C1_11_SYSTEM_AUDIT.md); XAMPP acceptance and SMTP delivery remain manual release gates.
+BlueLearn LMS is under active development. C2.1 adds the teacher content workspace, publication, revisions, safe duplication and course archiving. Existing installations require migration 010 before using the new build. C1.11 adds dependency locking, repository cleanup, access restrictions and regression checks. C1.11 dependency remediation uses the TCPDF 7 compatibility layer backed by tc-lib-pdf. The cloud dependency and synthetic-report checks are recorded in the [C1.11 audit](docs/C1_11_SYSTEM_AUDIT.md); XAMPP acceptance and SMTP delivery remain manual release gates.
 
 No project-wide license is currently specified. Composer packages retain their published licenses. See [PHPMailer](https://packagist.org/packages/phpmailer/phpmailer) and [TCPDF](https://packagist.org/packages/tecnickcom/tcpdf).
 
