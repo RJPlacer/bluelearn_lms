@@ -3,8 +3,8 @@
 if (PHP_SAPI !== 'cli') {http_response_code(404);exit;}
 $root=dirname(__DIR__);$fail=0;
 function status_check(bool $ok,string $label): void {global $fail;echo ($ok?'PASS: ':'FAIL: ').$label.PHP_EOL;if(!$ok)++$fail;}
-status_check(PHP_VERSION_ID>=80000,'PHP 8 or newer');
-foreach(['mysqli','fileinfo','gd','zip','openssl','session'] as $ext)status_check(extension_loaded($ext),'PHP extension '.$ext);
+status_check(PHP_VERSION_ID>=80200,'PHP 8.2 or newer');
+foreach(['mysqli','fileinfo','gd','zip','openssl','session','curl','mbstring'] as $ext)status_check(extension_loaded($ext),'PHP extension '.$ext);
 status_check(is_file($root.'/config/local.php')||getenv('BLUELEARN_DB_USER')!==false,'local configuration or DB environment present');
 foreach(['storage/private/lesson_uploads','storage/private/admin_uploads','storage/private/student_uploads','uploads/branding'] as $dir){
     $path=$root.'/'.$dir;status_check(is_dir($path)&&!is_link($path)&&is_writable($path),'writable '.$dir.' (CLI account)');

@@ -32,15 +32,18 @@ function bl_printable_report_pdf(string $type, array $headers, iterable $rows): 
 
     $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     // The template contains only local text and tables. No database value becomes markup or a resource URL.
-    $html = '<h1 style="text-align:center">'.ucfirst($type).' Report</h1><table cellspacing="3" cellpadding="4"><thead><tr>';
+    // Keep the equal-width columns of the original reports; the new engine
+    // otherwise chooses column widths based on the longest cell.
+    $width = sprintf('%.4F%%', 100 / max(1, count($headers)));
+    $html = '<h1 style="text-align:center">'.ucfirst($type).' Report</h1><table style="width:100%;table-layout:fixed" cellspacing="3" cellpadding="4"><thead><tr>';
     foreach ($headers as $header) {
-        $html .= '<th>'.$escape($header).'</th>';
+        $html .= '<th width="'.$width.'">'.$escape($header).'</th>';
     }
     $html .= '</tr></thead><tbody>';
     foreach ($rows as $row) {
         $html .= '<tr>';
         foreach ($row as $value) {
-            $html .= '<td>'.$escape($value).'</td>';
+            $html .= '<td width="'.$width.'">'.$escape($value).'</td>';
         }
         $html .= '</tr>';
     }

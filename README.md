@@ -35,7 +35,7 @@ Quiz scores are separate from course/final grades. Lesson completion is self-rep
 ### Prerequisites
 
 - Apache 2.4 with project `.htaccess` rules enabled
-- PHP 8.2+ with MySQLi, cURL, fileinfo, GD, ZIP, OpenSSL and session support
+- PHP 8.2+ with MySQLi, cURL, fileinfo, GD, mbstring, ZIP, OpenSSL and session support
 - MySQL or MariaDB
 - Composer 2
 - Python 3.10+ for local setup and validation scripts
@@ -52,6 +52,8 @@ Quiz scores are separate from course/final grades. Lesson completion is self-rep
    composer install --no-interaction --prefer-dist
    python scripts/setup_local.py --apply --create-config
    ```
+
+   Composer installs the locked TCPDF 7 compatibility layer and prepares its font metrics automatically. The first install needs access to Packagist and GitHub. If preparation fails, run `composer pdf-fonts` from the project root before using PDF reports; do not enable direct HTTP access to `dependencies/`.
 
    Adjust the XAMPP path for your installation. The setup script creates required runtime directories and a private configuration template; it does not change the database.
 
@@ -104,7 +106,10 @@ python scripts/check_http.py
 python scripts/check_frontend.py
 python -B scripts/check_c1_11.py --history --live
 composer audit --locked
+composer pdf-fonts
 ```
+
+For the optional multi-page report content check, install Poppler (including `pdftotext`) and run `python -B scripts/check_c1_11_pdf.py`. The CI regression job runs this check automatically.
 
 If PHP is not on PATH, use the full path to your PHP executable. Run learning-feature checks individually, for example:
 
@@ -149,7 +154,7 @@ Do not post vulnerabilities containing sensitive information in public issues.
 
 ## Project status and licensing
 
-BlueLearn LMS is under active development. C1.11 adds dependency locking, repository cleanup, access restrictions and regression checks. The TCPDF upgrade to a supported engine and full manual acceptance are tracked in the [C1.11 audit](docs/C1_11_SYSTEM_AUDIT.md).
+BlueLearn LMS is under active development. C1.11 adds dependency locking, repository cleanup, access restrictions and regression checks. C1.11 dependency remediation uses the TCPDF 7 compatibility layer backed by tc-lib-pdf. The cloud dependency and synthetic-report checks are recorded in the [C1.11 audit](docs/C1_11_SYSTEM_AUDIT.md); XAMPP acceptance and SMTP delivery remain manual release gates.
 
 No project-wide license is currently specified. Composer packages retain their published licenses. See [PHPMailer](https://packagist.org/packages/phpmailer/phpmailer) and [TCPDF](https://packagist.org/packages/tecnickcom/tcpdf).
 

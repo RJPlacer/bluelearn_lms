@@ -1,6 +1,6 @@
 # C1.11 system audit
 
-The C1.11 working tree changes cover repository cleanup, the PHP dependency installation, targeted frontend repairs and additional validation. C2.1 depends on acceptance of this baseline.
+The C1.11 working tree changes cover repository cleanup, the PHP dependency installation, targeted frontend repairs and additional validation. C2.1 depends on acceptance of this baseline. See the follow-up below for the PDF dependency remediation and its separate verification results.
 
 ## Changes
 
@@ -28,7 +28,7 @@ The C1.11 working tree changes cover repository cleanup, the PHP dependency inst
 | Dependency | Before | C1.11 decision |
 | --- | --- | --- |
 | PHPMailer | 6.8.0 loaded through the old autoloader, with a separate unused 6.6.5 tree | Locked 7.5.0. The SMTP factory and MIME generation were exercised with synthetic configuration. SMTP delivery requires a configured test mailbox. LGPL-2.1-only. |
-| TCPDF | 6.5.0 loaded by the admin report route, with an unused 6.4.4 copy | Locked 6.11.4 as an interim upgrade. The maintained replacement is `tecnickcom/tc-lib-pdf`. The 7.x compatibility layer and successor dependencies were unavailable for local installation and verification. Version 6.11.4 still falls within the published advisory range GHSA-w76r-cf73-c2vx. Report generation only consumes BlueLearn's template and escaped text. The CI audit should flag the dependency until the maintained replacement is verified. LGPL-3.0-or-later. |
+| TCPDF | 6.5.0 loaded by the admin report route, with an unused 6.4.4 copy | Originally locked 6.11.4 as an interim upgrade. The follow-up locks 7.0.33, backed by tc-lib-pdf 8.93.0, outside the affected range of GHSA-w76r-cf73-c2vx. The compatibility layer preserves the current report API. LGPL-3.0-or-later. |
 | jQuery | 3.7.1 used only by the profile editing toggle | Its two callers now use the shared native browser script. |
 | External UI assets | Google Fonts and Font Awesome Kit | Existing font stacks and font fallbacks remain in use. The kit is externally served and its version is not pinned by this checkout. |
 
@@ -47,6 +47,7 @@ Sources [PHPMailer package and version](https://packagist.org/packages/phpmailer
 Set-Location E:\xampp\htdocs\bluelearnlms
 composer install --no-interaction --prefer-dist
 composer validate --no-check-publish
+composer pdf-fonts
 composer audit --locked
 python -B scripts/check_c1_11.py --php E:\xampp\php\php.exe --history
 python -B scripts/check_c1_11.py --php E:\xampp\php\php.exe --history --live --base http://127.0.0.1/bluelearnlms
@@ -68,10 +69,36 @@ python -B scripts/check_c1_11_schema.py --mysql E:\xampp\mysql\bin\mysql.exe --p
 | Learning tools | Check planner, progress completion and undo, assignment feedback history, calendar filters, resource downloads, module visibility and deadline reminders. |
 | Communication and administration | Check messaging, announcements, account management, branding upload, no-logo fallback and all three admin PDF reports. |
 | Desktop, tablet and mobile | Review role dashboards and tables at 1440, 768 and 390 CSS pixels. Tab through navigation and forms, use the slideshow with the keyboard and reduced motion, and check browser errors and horizontal overflow. |
-| Production acceptance | Verify SMTP delivery, install and audit a supported PDF dependency, check hosting access restrictions and record credential rotation and remote history review. |
+| Production acceptance | Verify SMTP delivery, install and audit the locked PDF dependency, check hosting access restrictions and record credential rotation and remote history review. |
 
 Recommended commit message
 
 ```text
 Stabilize BlueLearn C1.11 with locked dependencies and regression checks
 ```
+
+## C1.11 follow-up: PDF dependency remediation (2026-12-15)
+
+The published [TCPDF advisory GHSA-w76r-cf73-c2vx](https://github.com/tecnickcom/TCPDF/security/advisories/GHSA-w76r-cf73-c2vx) affects versions before 7.0.0. Composer confirmed one advisory against the old lock, then resolved TCPDF 7.0.33 and its maintained tc-lib-pdf 8.93.0 engine with PHP 8.2 as the resolution platform. The compatibility layer is a transitional choice to preserve the existing report API; it is not a claim that the legacy TCPDF package is independently maintained.
+
+- Composer's install/update hooks prepare core font metrics with the upstream [font builder](https://github.com/tecnickcom/tc-lib-pdf-font/blob/4.13.0/README.md#bulk-conversion). The builder pins its font mirror to 2.5.0 and verifies font-family license terms. The generated fonts and nested tools stay under the ignored, HTTP-denied `dependencies/` directory. No runtime network download or font generation occurs during report requests.
+- The report HTML now specifies equal column widths to retain the original layout instead of allowing the new engine to shrink columns to their contents. Existing escaping, admin/CSRF guards, filename and private cache headers remain intact.
+- The new Poppler-based test checks blank and multi-page reports for all three types. It validates every one of 65 synthetic rows, accented names, literal escaped markup, and pagination. This supplements the PDF signature and synthetic email checks.
+- The project still requires PHP 8.2+; the runtime checks now include cURL and mbstring. The cloud test environment used PHP 8.4.28 and Composer 2.11.4, not the deployed XAMPP runtime.
+
+| Follow-up verification | Result |
+| --- | --- |
+| Composer validate and locked install | PASS (existing no project license metadata warning); the install hook rebuilt 71 fonts, zero conversion errors or skipped families. |
+| Composer audit --locked | PASS, no known security vulnerability advisories reported on 2026-12-15. |
+| C1.11 offline regression | PASS, 166 PHP files linted, repository hygiene clean for the shallow sanitized checkout; C1.1–C1.10 and B8 contracts passed. This is not a complete remote history audit. |
+| PDF text and page checks | PASS, 15 checks across students/courses/tasks with all 65 synthetic rows in each and blank reports. Visual comparison showed the original table layout was retained after fixing widths. |
+| SMTP | Synthetic MIME preparation and certificate-validation contract passed; real delivery remains unverified. |
+| Local XAMPP | Pending manual acceptance on Windows, including real SMTP delivery and authenticated browser workflows against a disposable database. The cloud MariaDB server could not start its Unix socket (operation not permitted), so the earlier disposable MariaDB/HTTP results were not independently rerun. |
+
+For a developer workstation, run `composer install --no-interaction --prefer-dist`, `composer audit --locked` and the C1.11 checks above. The optional additional text test requires Poppler on PATH:
+
+```powershell
+python -B scripts/check_c1_11_pdf.py --php E:\xampp\php\php.exe
+```
+
+No schema change, live migration, automatic credential rotation, Git commit or push is needed for this follow-up.
