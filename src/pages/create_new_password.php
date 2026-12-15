@@ -1,151 +1,27 @@
 <?php
-require_once dirname(__DIR__).'/app/Support/Frontend.php';
-require_once __DIR__ . '/auth_security.php';
+require_once __DIR__.'/auth_security.php';
 bl_auth_session();
 if (!bl_auth_id('teacher')) { http_response_code(403); exit('Forbidden'); }
-include("connection.php");
-bl_session_guard($conn, 'teacher');
-
+require __DIR__.'/connection.php';
+$me=bl_session_guard($conn,'teacher');
+$notice=$_SESSION['bl_change_notice']??'';
+unset($_SESSION['bl_change_notice']);
+require dirname(__DIR__).'/app/Views/TeacherPage.php';
+bl_teacher_page_start('create_new_password.php',$me['username'],'Change password','Manage your account security and update your sign-in password.');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learning Management</title>
-    <link rel="stylesheet" href="../css/home.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com/7b5f352106.js" crossorigin="anonymous"></script>
-    <style>
-        .categories_box {
-            display: grid;
-            grid-template-columns: auto auto auto auto auto;
-            padding: 1rem;
-            column-gap: 1rem;
-            row-gap: 1rem;
-            width: fit-content;
-            margin:0 auto;
-        }
-        .categories_box .box {
-            height: 200px;
-            width: 250px;
-            border-radius: 15px;
-            background-color: blue;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            transition: 0.3s ease;
-            cursor: pointer;
-            text-decoration: none;
-        }
-        .categories_box .box:hover {
-            background-color: white;
-            color: black;
-            box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
-        }
-        #createBtn {
-            padding: 0.75rem 1.5rem;
-            background-color: blue;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            width: 100%;
-            transition: 0.3s ease;
-        }
-        #createBtn:hover {
-            background-color: white;
-            color: black;
-            box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
-            transform: translateY(-4px);
-        }
-    </style>
-<link rel="stylesheet" href="../css/b8-responsive.css"><script src="../js/b8-accessibility.js" defer></script><link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
-<?php include("get_normalmode_colors.php"); include("getUserProfile.php");?>
-<body id="homebody" class="bl-b8-portal">
-    <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
-        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_ui_brand_url('logo') ?>">
-        <h1 id="title">BlueLEARN</h1>
-        <div style='text-align: right; width: inherit;'>
-            <img src='<?= $location?>' alt='Profile' class='profileBtn' onclick="showProfileOptions()">
-        </div>
-    </div>
-    <div class="mainContent">
-        <!--The class menuNav is for the opacity disappearing in script-->
-        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;float: left;height: 100vh;"><?php bl_visual_nav('teacher','create_new_password.php',true); ?></div>
-        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('teacher'); ?></div>
-        <div class="currentContent" style="float: left; overflow: hidden;position: relative; z-index: 1; padding-top: 100px;" id="current_c">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 20px;">
-                <img src="../images/change_password_icon.png" alt="Logout" height="50px">
-                <h2>Create a New Password</h2>
-            </div>
-            <form action="change_password.php" method="POST" style="max-width: 400px; margin: 0 auto;" onsubmit="checkPassword(event)">
-                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(bl_auth_csrf(), ENT_QUOTES, 'UTF-8') ?>">
-                    <?php if (isset($_SESSION['bl_change_notice'])) { echo '<p role="status">' . htmlspecialchars($_SESSION['bl_change_notice'], ENT_QUOTES, 'UTF-8') . '</p>'; unset($_SESSION['bl_change_notice']); } ?>
-                <div style="margin: 1.5rem 0;">
-                    <label for="current_password" style="display: block; margin-bottom: 0.5rem;">Current Password</label>
-                    <input type="password" id="current_password" name="current_password" placeholder="Enter current password" 
-                        style="width: 100%; padding: 0.5rem; border-radius: 5px; border: 1px solid #ccc;" required>
-                </div>
-                <div style="margin: 1.5rem 0;">
-                    <label for="new_password" style="display: block; margin-bottom: 0.5rem;">New Password</label>
-                    <input type="password" id="new_password" name="new_password" placeholder="Enter new password" 
-                        style="width: 100%; padding: 0.5rem; border-radius: 5px; border: 1px solid #ccc;" required>
-                </div>
-                <div style="margin: 1.5rem 0;">
-                    <label for="confirm_new_password" style="display: block; margin-bottom: 0.5rem;">Confirm New Password</label>
-                    <input type="password" id="confirm_new_password" name="confirm_new_password" placeholder="Enter Confirm new password" 
-                        style="width: 100%; padding: 0.5rem; border-radius: 5px; border: 1px solid #ccc;" required>
-                </div>
-                <div style="text-align: center;">
-                    <button type="submit" style="" name="teacherNewPass" id="createBtn">Change Password</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    <div id="blurDiv"></div>
-    <script src="../js/account_settings.js"></script>
-    <script>
-        function checkPassword(event) {
-            const password = document.getElementById("new_password").value;
-            const confirm_password = document.getElementById("confirm_new_password").value;
-
-            if (!(confirm_password === password)) {
-                alert("Password do not Match.");
-                event.preventDefault();
-                return false;
-            }
-            // document.write(password);
-            // Check password length
-            if (password.length < 8) {
-                alert("Password must be at least 8 characters");
-                event.preventDefault();
-                return false;
-            }
-
-            // Check for at least one letter in the password
-            const letterPattern = /[a-zA-Z]/;
-            if (!letterPattern.test(password)) {
-                alert("Password must contain at least one letter");
-                event.preventDefault();
-                return false;
-            }
-
-            // Check for at least one number in the password
-            const numberPattern = /[0-9]/;
-            if (!numberPattern.test(password)) {
-                alert("Password must contain at least one number");
-                event.preventDefault();
-                return false;
-            }
-
-            // All checks passed
-            // alert("Password is valid!");
-            return true;
-        }
-    </script>
-</body>
-</html>
+<div class="bl-teacher-settings-layout">
+    <section class="bl-card">
+        <h2>Update password</h2>
+        <?php if($notice!==''): ?><p class="bl-notice" role="status"><?= bl_visual_escape($notice) ?></p><?php endif; ?>
+        <form action="change_password.php" method="post" id="teacher-password-form">
+            <?php bl_teacher_csrf(); ?>
+            <div class="bl-field"><label for="current_password">Current password</label><input id="current_password" name="current_password" type="password" autocomplete="current-password" maxlength="72" required></div>
+            <div class="bl-field"><label for="new_password">New password</label><input id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,72}" required aria-describedby="password-rules"></div>
+            <div class="bl-field"><label for="confirm_new_password">Confirm new password</label><input id="confirm_new_password" name="confirm_new_password" type="password" autocomplete="new-password" maxlength="72" required></div>
+            <label class="bl-teacher-check"><input type="checkbox" data-bl-password-visibility> Show passwords</label>
+            <div class="bl-teacher-form-actions"><a class="bl-button bl-button-secondary" href="teacher_account_settings.php">Back to account</a><button class="bl-button" type="submit" name="teacherNewPass" id="createBtn">Change password</button></div>
+        </form>
+    </section>
+    <aside class="bl-card" id="password-rules"><h2>Password requirements</h2><ul class="bl-teacher-list"><li>At least 8 characters</li><li>At least one letter</li><li>At least one number</li></ul><p class="bl-muted">Choose a unique password that you don't use elsewhere.</p></aside>
+</div>
+<?php bl_teacher_page_end(); ?>

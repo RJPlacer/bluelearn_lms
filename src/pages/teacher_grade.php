@@ -4,7 +4,7 @@ require_once __DIR__ . '/auth_security.php';
 bl_auth_session();
 bl_auth_session();
 include("connection.php");
-bl_session_guard($conn, 'teacher');
+$me=bl_session_guard($conn, 'teacher');
 include("get_normalmode_colors.php");
 include("getUserProfile.php");
 include("getUsers.php");

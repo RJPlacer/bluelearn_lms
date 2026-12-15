@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__.'/grade_security.php'; bl_auth_session(); require __DIR__.'/connection.php';
-bl_session_guard($conn,'teacher'); $teacher=bl_auth_id('teacher');
+$me=bl_session_guard($conn,'teacher'); $teacher=bl_auth_id('teacher');
 $selected=isset($_GET['task_id'])?bl_course_id($_GET['task_id']):null;
 if (($_SERVER['REQUEST_METHOD']??'')==='POST') {
     bl_course_post(); if (!isset($_POST['replace_criteria'])) { bl_course_abort(400,'Unknown criteria action.'); }

@@ -53,11 +53,39 @@ for role in ("student","teacher","admin"):
     if role=="teacher":assert {"teacher_registration.php","forgot_password.php"}<=links
     if role=="student":assert {"registration.php","student_forgot_password.php"}<=links
 print("PASS: role sign-in endpoints, CSRF, field names, recovery and registration links")
-for name in ("PortalOverview","CourseWorkspace","Assessment","Messaging","AcademicCalendar","AssignmentFeedback","ResourceLibrary","Quizzes","StudentPlanner","StudentProgress","AdminDashboard","ReportsAnalytics","CourseModules","LearningNotifications","ContentWorkspace"):
+for name in ("PortalOverview","CourseWorkspace","Assessment","Messaging","AcademicCalendar","AssignmentFeedback","ResourceLibrary","Quizzes","StudentPlanner","StudentProgress","AdminDashboard","ReportsAnalytics","CourseModules","LearningNotifications","ContentWorkspace","AccountSettings","TeacherPage"):
     path=ROOT/"src/app/Views"/(name+".php")
     if not path.exists():continue
     text=path.read_text(encoding="utf-8")
     assert "visual-system.css" in text and ("bl_visual_sidebar" in text or "LearningNavigation.php" in text),name
-for name in ("index","about","contact_us","registration","teacher_registration","forgot_password","student_forgot_password","rst_pass","student_rst_pass","reset_password","student_reset_password","verify_email","account_settings","teacher_account_settings","announcements","view_students","teacher_grading","manage_tasks","student_tasks","create_new_password","create_new_stud_pass","admin_security"):
+for name in ("index","about","contact_us","registration","teacher_registration","forgot_password","student_forgot_password","rst_pass","student_rst_pass","reset_password","student_reset_password","verify_email","student_tasks" ,"create_new_stud_pass","admin_security"):
     assert "visual-system.css" in (ROOT/"src/pages"/(name+".php")).read_text(encoding="utf-8"),name
+for name in ("announcements","view_students","teacher_grading","manage_tasks","create_new_password","edit_customer_page"):
+    source=(ROOT/"src/pages"/(name+".php")).read_text()
+    assert "TeacherPage.php" in source and "bl_session_guard" in source and "bl_teacher_page_start" in source,name
 print("PASS: modern, legacy, public, registration and recovery layout coverage")
+
+for role,route,photo,password in (
+    ("student","account_settings.php","myfile","create_new_stud_pass.php"),
+    ("teacher","teacher_account_settings.php","custom-file-input","create_new_password.php"),
+):
+    controller=(ROOT/"src/pages"/route).read_text()
+    assert "bl_session_guard" in controller and "bl_backend_profile_photo" in controller and "AccountSettings.php" in controller
+    source=php("require 'src/pages/backend_security.php'; require_once 'src/app/Support/Frontend.php'; "
+        "$profileRole="+json.dumps(role)+"; $profileRoute="+json.dumps(route)+"; $photoField="+json.dumps(photo)+"; "
+        "$me=['username'=>'fixture','email'=>'fixture@example.test','fname'=>'<Fixture>','lname'=>'User','gender'=>'N/A']; "
+        "$_SESSION=['bl_auth_csrf'=>'fixture-token']; require 'src/app/Views/AccountSettings.php';")
+    doc=Markup(source)
+    forms=doc.attrs("form")
+    assert forms[0]["action"]==route and forms[0]["enctype"]=="multipart/form-data"
+    assert forms[1]["action"]=="update_personal_info.php"
+    inputs=doc.attrs("input")
+    assert any(i.get("name")==photo and i.get("type")=="file" for i in inputs)
+    assert sum(i.get("name")=="csrf_token" and i.get("value")=="fixture-token" for i in inputs)==2
+    assert all(any(i.get("name")==key and "disabled" in i for i in inputs) for key in ("fname","mname","lname","number","birth_date","age"))
+    assert not any(i.get("type")=="password" for i in inputs)
+    assert any(a.get("href")==password for a in doc.attrs("a"))
+    assert "&lt;Fixture&gt;" in source and "<Fixture>" not in source
+    active=[a for a in doc.attrs("a") if a.get("aria-current")=="page"]
+    assert len(active)==1 and active[0]["href"]==route
+print("PASS: shared profile settings, correct role routes, escaped data, protected forms and locked fields")

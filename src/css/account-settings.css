@@ -1,0 +1,65 @@
+/* Shared profile UI; uses existing BlueLearn colors and portal chrome. */
+.bl-account-settings .bl-settings-heading { margin-bottom: 1.4rem; }
+.bl-account-settings .bl-settings-heading p { margin-bottom: 0; }
+.bl-account-settings .bl-settings-layout {
+    display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    gap: 1.15rem; align-items: start;
+}
+.bl-account-settings .bl-settings-summary,
+.bl-account-settings .bl-settings-details { min-width: 0; display: grid; gap: 1.15rem; }
+.bl-account-settings .bl-settings-photo { text-align: center; }
+.bl-account-settings .bl-settings-photo h2 { text-align: left; }
+.bl-account-settings .bl-settings-avatar {
+    display: block; width: 120px; height: 120px; margin: 1.25rem auto .85rem;
+    border-radius: 50%; border: 3px solid var(--bl-v-line); background: var(--bl-v-bg);
+    padding: 2px; cursor: zoom-in;
+}
+.bl-account-settings .bl-settings-avatar img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.bl-account-settings .bl-settings-photo h3 { margin: 0; overflow-wrap: anywhere; }
+.bl-account-settings .bl-settings-photo p { margin: .25rem 0 .65rem; overflow-wrap: anywhere; }
+.bl-account-settings .bl-settings-role { display: inline-block; padding: .2rem .7rem; border-radius: 999px; background: #e8f1f8; color: var(--bl-v-deep); font-size: .83rem; font-weight: 650; }
+.bl-account-settings #account_form { border-top: 1px solid var(--bl-v-line); margin-top: 1.25rem; padding-top: .6rem; text-align: left; }
+.bl-account-settings #account_form .bl-button { width: 100%; }
+.bl-account-settings #custom-file-input { min-width: 0; font-size: .84rem; padding: .45rem; }
+.bl-account-settings #custom-file-input::file-selector-button { font: inherit; color: var(--bl-v-deep); background: #edf3f8; border: 0; border-radius: 4px; padding: .55rem; margin-right: .5rem; cursor: pointer; }
+.bl-account-settings .bl-settings-section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.bl-account-settings .bl-settings-section-head h2 { margin-bottom: .25rem; }
+.bl-account-settings .bl-settings-section-head p { margin: 0; font-size: .9rem; }
+.bl-account-settings .bl-settings-fields {
+    border: 0; margin: 1.2rem 0; padding: 0; min-width: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;
+}
+.bl-account-settings .bl-settings-fields .bl-field { margin: 0; }
+.bl-account-settings .bl-settings-fields :is(input,select):disabled {
+    background: #f5f7fa; color: var(--bl-v-text); border-color: var(--bl-v-line);
+    opacity: 1; -webkit-text-fill-color: var(--bl-v-text); cursor: default;
+}
+.bl-account-settings .bl-settings-form-footer,
+.bl-account-settings .bl-settings-security {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem;
+    border-top: 1px solid var(--bl-v-line); padding-top: 1rem;
+}
+.bl-account-settings .bl-settings-form-footer span { font-size: .85rem; }
+.bl-account-settings .bl-settings-account { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem 1.25rem; margin: 1.2rem 0; }
+.bl-account-settings .bl-settings-account dt { font-size: .83rem; color: var(--bl-v-muted); font-weight: 600; }
+.bl-account-settings .bl-settings-account dd { margin: .25rem 0 0; overflow-wrap: anywhere; font-weight: 550; }
+.bl-account-settings .bl-settings-security h3 { margin: 0; font-size: .95rem; }
+.bl-account-settings .bl-settings-security p { margin: .25rem 0 0; font-size: .88rem; }
+.bl-account-settings .bl-settings-dialog { width: min(90vw, 32rem); max-height: 90vh; border: 1px solid var(--bl-v-line); border-radius: var(--bl-v-radius); padding: 1rem; }
+.bl-account-settings .bl-settings-dialog::backdrop { background: #103950b3; }
+.bl-account-settings .bl-settings-dialog form { text-align: right; margin-bottom: .7rem; }
+.bl-account-settings .bl-settings-dialog img { display: block; margin: auto; max-width: 100%; max-height: 70vh; object-fit: contain; }
+@media (max-width: 75rem) and (min-width: 56.01rem) {
+    .bl-account-settings .bl-settings-layout { grid-template-columns: minmax(0, 1fr); }
+    .bl-account-settings .bl-settings-summary { max-width: 100%; }
+}
+@media (max-width: 56rem) {
+    .bl-account-settings .bl-settings-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 36rem) {
+    .bl-account-settings .bl-settings-fields, .bl-account-settings .bl-settings-account { grid-template-columns: minmax(0, 1fr); }
+    .bl-account-settings .bl-settings-section-head .bl-button,
+    .bl-account-settings .bl-settings-security .bl-button,
+    .bl-account-settings .bl-settings-form-footer .bl-button { width: 100%; }
+    .bl-account-settings .bl-settings-fields :is(input,select), .bl-account-settings #custom-file-input { font-size: 16px; }
+}

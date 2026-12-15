@@ -85,7 +85,7 @@ bl_auth_session();
                     </tr>
                 </table>
             </div>
-            <table style="width: 100%;">
+            <table class="bl-mobile-registration-actions" style="width: 100%;">
                 <tr style="text-align: center;">
                     <td><input type="button" value="Cancel" onclick="window.location.href = 'index.php'"></td>
                     <td><input type="submit" value="Register account >>" name="register" id="register"></td>

@@ -30,3 +30,29 @@ python -B scripts/check_c2_1.py --php E:\xampp\php\php.exe
 Open the homepage, student login, teacher login and admin login. Test actual sign-in using valid test accounts, and check registration/password-reset navigation (do not enter real secrets in chat). Inspect role overview, course workspace, content workspace if available, learning planner, resource library, calendar, quiz, grades, messages, account settings and admin reports/branding. Try 1440, 768 and 390 CSS px widths. Verify controls remain aligned, all sidebar links are reachable, mobile menu can open/close with keyboard, and wide tables scroll inside containers. Existing branding colors/image uploads should still work. Test an assignment upload, grade view, and report export as a regression spot check.
 
 Cloud checks used PHP 8.4 and disposable MariaDB with synthetic records. The C1.11 and C2.1 baselines passed their existing offline regressions; 53 HTTP page/access checks covered public, registration/recovery, teacher/student workspaces, administrator sign-in/dashboard, branding and reports. C2.1 draft-visibility tests also passed. An actual Chromium render could not launch because the cloud sandbox prohibits the needed Unix socket; no claim of pixel-perfect browser acceptance is made. The static page previews are illustrative renderings based on the actual HTML/CSS, not screenshots of the live Windows site.
+
+
+## Mobile responsiveness follow-up
+
+Based on the accepted GitHub commit `d0a11b0`. A real Chromium audit of 45 pages/workspaces at 320, 390 and 768 CSS pixels, plus eight representative desktop views at 1440 CSS pixels, identified 13 horizontal document-overflow cases before the change. These affected registration, teacher and student account settings, and the teacher lesson authoring form.
+
+The follow-up stacks and sizes legacy layout tables and profile forms on phones/tablets; preserves named inputs, form actions, CSRF and edit toggles; improves mobile navigation and limits expanded navigation to a scrollable portion of the viewport; uses readable 16px form controls; renders the simple course inventory and student lesson/assignment tables as labeled mobile rows without changing their underlying controls; adds a swipe hint and keyboard-scrollable region for remaining complex tables; and improves calendar, content filters and message layouts.
+
+**Validation:** the same 143 Chromium page/viewport checks returned zero document overflow after the fixes. This used disposable MariaDB fixtures and loopback HTTP, not real user records. It is an automated responsive regression measurement, not evidence that every possible content length, device or Apache configuration has been manually accepted. The original desktop table display is retained. No schema changes, new runtime dependencies, or Git pushes are performed.
+
+Run the light-weight check:
+
+```powershell
+python -B scripts/check_mobile_layout.py --php E:\xampp\php\php.exe
+python -B scripts/check_c1_11.py --php E:\xampp\php\php.exe --history
+```
+
+Optional repeatable Chromium test (Python Playwright is a developer-only test dependency; it is not required by the LMS). Install Playwright and its bundled Chromium locally if desired. Supply an isolated **loopback test server**, not production; the script creates and drops its own uniquely named database, uses synthetic accounts, and starts a temporary loopback PHP development server. If necessary provide BLUELEARN_CI_DB_PASSWORD privately in the shell.
+
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+python -B scripts/check_mobile_layout.py --php E:\xampp\php\php.exe --mysql E:\xampp\mysql\bin\mysql.exe --port 3306
+```
+
+Manual review: At 320, 390 and 768 pixels, open registration, profile settings, teacher Manage Tasks, C2.1 content management, calendar and messages. Confirm menu toggle, scrolling, Edit profile / Disable editing, all registration and lesson controls, file inputs and table actions remain usable. At 1440 pixels, check the previous accepted layout is unchanged.

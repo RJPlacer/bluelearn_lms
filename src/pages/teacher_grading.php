@@ -9,7 +9,7 @@ if (($_SESSION['role'] ?? '') !== 'teacher' || empty($_SESSION['teacher_id']) ||
 $teacher_id = (int) $_SESSION['teacher_id'];
 if (empty($_SESSION['bluelearn_task_csrf'])) { $_SESSION['bluelearn_task_csrf'] = bin2hex(random_bytes(32)); }
 include("connection.php");
-bl_session_guard($conn, 'teacher');
+$me=bl_session_guard($conn, 'teacher');
 
 
 if (!isset($_GET['chosen_id']) || $_GET['chosen_id'] === null) {
@@ -21,7 +21,7 @@ if (!isset($_GET['chosen_id']) || $_GET['chosen_id'] === null) {
     $chosen_username = $_SESSION['stud_username']; // Fallback to session student username
 } else {
     $chosen_id = $_GET['chosen_id']; // Get the chosen student ID from the URL
-    $chosen_username = $_GET['chosen_username']; // Get the chosen student username from the URL
+    $chosen_username = $_GET['chosen_username'] ?? ''; // Get the chosen student username from the URL
 }
 
 // Fetch student progress based on user_id (example: 1)
@@ -62,145 +62,25 @@ $stmt->bind_param("ii", $teacher_id, $user_id);
 $stmt->execute();
 $tasksResult = $stmt->get_result();
 
+require dirname(__DIR__).'/app/Views/TeacherPage.php';
+bl_teacher_page_start('teacher_grading.php',$me['username'],'Student progress tracker','Track assigned tasks and enrolled courses for the selected student.');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Progress Tracker</title>
-    <link rel="stylesheet" href="../css/home.css">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f9f9f9;
-            color: #333;
-        }
-        .content_header {
-            background-color: #134B70;
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
-        .container {
-            padding: 20px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-        table, th, td {
-            border: 1px solid #ddd;
-        }
-        th, td {
-            padding: 10px;
-            text-align: left;
-        }
-        th {
-            background-color: #134B70;
-            color: white;
-        }
-        .status {
-            padding: 5px;
-            border-radius: 5px;
-            color: white;
-            text-align: center;
-        }
-        .status.pending {
-            background-color: #f39c12;
-        }
-        .status.in-progress {
-            background-color: #3498db;
-        }
-        .status.completed {
-            background-color: #2ecc71;
-        }
-    </style>
-<link rel="stylesheet" href="../css/b8-responsive.css">
-<script src="../js/b8-accessibility.js" defer></script>
-<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
-<?php include("get_normalmode_colors.php"); include("getUserProfile.php"); include("getUsers.php");?>
-<body id="homebody" class="bl-b8-portal">
-    <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
-        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_ui_brand_url('logo') ?>">
-        <h1>BlueLearn</h1>
-        <div style='text-align: right; width: inherit;'>
-            <img src='<?= $location?>' alt='Profile' class='profileBtn' onclick="showProfileOptions()">
-        </div>
-    </div>
-    <div class="mainContent">
-        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;float: left;height: 100vh;"><?php bl_visual_nav('teacher','teacher_grading.php',true); ?></div>
-        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('teacher'); ?></div>
-        <div class="currentContent" style="float: left; overflow: hidden;position: relative; z-index: 1;" id="current_c">
-            <div class="content_header">
-                <h1>Student Progress Tracker</h1>
-                <p>Track tasks assigned to students and their progress.</p>
-            </div>
-            <div class="container">
-                <h2>Student Name: <?php echo htmlspecialchars($user['fname'] . ' ' . $user['lname']); ?></h2>
-
-                <h3>Enrolled Courses</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Course Name</th>
-                            <th>Description</th>
-                            <th>Teacher ID</th>
-                            <th>Enrolled At</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php while ($course = $coursesResult->fetch_assoc()): ?>
-                        <tr>
-                            <td><?php echo htmlspecialchars($course['course_name']); ?></td>
-                            <td><?php echo htmlspecialchars($course['course_desc']); ?></td>
-                            <td><?php echo htmlspecialchars($course['teacher_id']); ?></td>
-                            <td><?php echo htmlspecialchars($course['enrolled_at']); ?></td>
-                        </tr>
-                        <?php endwhile; ?>
-                    </tbody>
-                </table>
-
-                <h3>Tasks and Grades</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task Name</th>
-                            <th>Status</th>
-                            <th>Grade</th>
-                            <th>Created At</th>
-                            <th>Description</th>
-                            <th>Unlock / Locked</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php while ($task = $tasksResult->fetch_assoc()): ?>
-                            <tr>
-                                <td><?php echo htmlspecialchars($task['task_name']); ?></td>
-                                <td><?php echo htmlspecialchars($task['status']); ?></td>
-                                <td><?php echo htmlspecialchars($task['grade']); ?></td>
-                                <td><?php echo htmlspecialchars($task['created_at']); ?></td>
-                                <td><?php echo htmlspecialchars($task['description']); ?></td>
-                                <td>
-                                    <form method="POST" action="update_task_status.php" style="display:inline;">
-                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['bluelearn_task_csrf'], ENT_QUOTES, 'UTF-8') ?>">
-                                        <input type="hidden" name="task_id" value="<?php echo $task['id']; ?>">
-                                        <input type="hidden" name="new_status" value="<?php echo $task['status'] === 'locked' ? 'unlocked' : 'locked'; ?>">
-                                        <button type="submit">
-                                            <?php echo $task['status'] === 'locked' ? 'Unlock' : 'Lock'; ?>
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endwhile; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    <script src="../js/account_settings.js"></script>
-</body>
-</html>
+<p><a href="view_students.php">← Student directory</a></p>
+<div class="bl-teacher-stack">
+    <section class="bl-card"><h2><?= bl_visual_escape($user['fname'].' '.$user['lname']) ?></h2><p class="bl-muted">Courses and tasks are limited to courses you own.</p>
+        <h3>Enrolled courses</h3>
+        <?php if(!$coursesResult->num_rows): ?><p class="bl-teacher-empty">No enrolled courses.</p><?php else: ?>
+        <div class="bl-table-wrap bl-teacher-table" role="region" aria-label="Enrolled courses" tabindex="0"><table><thead><tr><th>Course</th><th>Description</th><th>Teacher ID</th><th>Enrolled at</th></tr></thead><tbody>
+        <?php while($course=$coursesResult->fetch_assoc()): ?><tr><td><?= bl_visual_escape($course['course_name']) ?></td><td><?= bl_visual_escape($course['course_desc']) ?></td><td><?= bl_visual_escape($course['teacher_id']) ?></td><td><?= bl_visual_escape($course['enrolled_at']) ?></td></tr><?php endwhile; ?>
+        </tbody></table></div><?php endif; ?>
+    </section>
+    <section class="bl-card"><h2>Tasks and grades</h2>
+        <?php if(!$tasksResult->num_rows): ?><p class="bl-teacher-empty">No tasks assigned.</p><?php else: ?>
+        <div class="bl-table-wrap bl-teacher-table" role="region" aria-label="Tasks and grades" tabindex="0"><table><thead><tr><th>Task</th><th>Status</th><th>Grade</th><th>Created at</th><th>Description</th><th>Action</th></tr></thead><tbody>
+        <?php while($task=$tasksResult->fetch_assoc()): ?><tr>
+            <td><?= bl_visual_escape($task['task_name']) ?></td><td><span class="bl-teacher-pill"><?= bl_visual_escape($task['status']) ?></span></td><td><?= bl_visual_escape($task['grade']??'—') ?></td><td><?= bl_visual_escape($task['created_at']) ?></td><td class="bl-teacher-desc"><?= bl_visual_escape($task['description']) ?></td>
+            <td><form method="post" action="update_task_status.php"><input type="hidden" name="csrf_token" value="<?= bl_visual_escape($_SESSION['bluelearn_task_csrf']) ?>"><input type="hidden" name="task_id" value="<?= (int)$task['id'] ?>"><input type="hidden" name="new_status" value="<?= $task['status']==='locked'?'unlocked':'locked' ?>"><button class="bl-button bl-button-secondary" type="submit"><?= $task['status']==='locked'?'Unlock':'Lock' ?></button></form></td>
+        </tr><?php endwhile; ?></tbody></table></div><?php endif; ?>
+    </section>
+</div>
+<?php bl_teacher_page_end(); ?>

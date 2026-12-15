@@ -13,136 +13,54 @@ if($method==='POST')bl_announce_mutate($conn,$teacher);
 if($method!=='GET'){header('Allow: GET, POST');bl_course_abort(405,'Method not allowed.');}
 try{
     $announcements=$conn->query('SELECT a.id,a.title,a.content,a.created_at,a.author_teacher_id,u.username AS author_name FROM announcements a LEFT JOIN users u ON u.id=a.author_teacher_id ORDER BY a.created_at DESC,a.id DESC');
-    $logo=$conn->query('SELECT file_path FROM lms_logo LIMIT 1')->fetch_assoc();
-    $logo_location=bl_msg_image($logo['file_path']??null,'../images/bluelearn_logo_001.png');
-    $pf=$conn->prepare('SELECT image_location FROM files WHERE id=? AND role=\'teacher\' LIMIT 1');
-    $pf->bind_param('i',$teacher);$pf->execute();$profile=$pf->get_result()->fetch_assoc();$pf->close();
-    $location=bl_msg_image($profile['image_location']??null,'../images/profile.webp');
-    $d=$conn->query('SELECT header_bg FROM system_design LIMIT 1')->fetch_assoc()??[];
-    $heading=bl_msg_color($d['header_bg']??null,'#134B70');$bshadow='#dddddd';
 }catch(Throwable $e){error_log('BlueLearn: announcement read failed');bl_course_abort(503,'Announcements unavailable. Verify database migration 003 and contact support.');}
 $notice=$_SESSION['bl_announce_notice']??'';unset($_SESSION['bl_announce_notice']);
+$rows=$announcements->fetch_all(MYSQLI_ASSOC);
+require dirname(__DIR__).'/app/Views/TeacherPage.php';
+bl_teacher_page_start('announcements.php',$me['username'],'Announcements','Share school-wide updates with the BlueLearn community.');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CRUD Announcements</title>
-    <link rel="stylesheet" href="../css/home.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Miniver&family=Poppins:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com/7b5f352106.js" crossorigin="anonymous"></script>
-    <style>
-        #addAnnouncementBtn {
-            padding: 0.5rem 1rem;
-            background-color: blue;
-            color: white;
-            border-radius: 10px;
-            border: none;
-            transition: 0.3s ease;
-            cursor: pointer;
-        }
-        #addAnnouncementBtn:hover {
-            background-color: white;
-            color: black;
-            box-shadow: 0px 5px 10px rgba(0,0,0,0.5);
-            transform: translateY(-4px);
-        }
-        #updateBtn, #deleteBtn {
-            padding: 10px;
-            border: none;
-            cursor: pointer;
-            border-radius: 5px;
-        }
-        #deleteBtn {
-            background-color: red;
-            color: white;
-        }
-        #updateBtn {
-            background-color: blue;
-            color: white;
-        }
-        .input_title {
-            font-size: 18px;
-        }
-        #create_form h2 {text-align: center;}
-        #create_form {
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-bottom: 1rem;
-            background-color: #01377D;
-            color: #fff;
-        }
-        .announcement-table {margin: 0 auto;}
-        .announcement-table input, .announcement-table textarea {
-            width: 100%;
-            padding: 0.5rem;
-            font-size: 21px;
-            margin: 10px;
-            border-radius: 15px;
-        }
-        .input-container input {
-            border: none;
-            border-bottom: 2px solid black;
-        }
-        .input-container textarea {
-            border: 2px solid gray;
-            border-radius: 10px;
-            height: 100%;
-            width: 300px;
-        }
-    </style>
-<link rel="stylesheet" href="../css/b8-responsive.css">
-<script src="../js/b8-accessibility.js" defer></script>
-<link rel="stylesheet" href="../css/visual-system.css"><script src="../js/visual-system.js" defer></script></head>
-
-<body id="homebg" class="bl-b8-portal">
-    <div class="headerDiv" style="box-shadow: 0px 5px 10px <?= $bshadow?>; background-color: <?= $heading?>;">
-        <img class="menuBtn" onclick="displayMenu()" src="<?= bl_announce_escape($logo_location) ?>">
-        <h1 id="title">BlueLEARN</h1>
-        <div style='text-align: right; width: inherit;'>
-            <img src='<?= bl_announce_escape($location) ?>' alt='Profile' class='profileBtn' onclick="showProfileOptions()">
-        </div>
-    </div>
-    <div class="mainContent">
-        <!--The class menuNav is for the opacity disappearing in script background-color:#134B70;-->
-        <?php require_once dirname(__DIR__).'/app/Views/PortalChrome.php'; ?><div class="menuDiv" id="menuDivID" style="--bl-v-nav-bg:<?= bl_visual_color($left_menu_bg ?? $sidenav ?? null, '#103950') ?>;--bl-v-nav-text:<?= bl_visual_color($font_color ?? null, '#ffffff') ?>;"><?php bl_visual_nav('teacher','announcements.php',true); ?></div>
-        <div id="profileDivID" style="--bl-v-profile-text:<?= bl_visual_color($right_font_color ?? null, '#172b3d') ?>;"><?php bl_visual_account_menu('teacher'); ?></div>
-        <div class="currentContent" id="current_c">
-<section style="padding:1rem">
-<h2>Existing Announcements</h2>
-<p>Announcements remain visible across BlueLearn. You may edit or delete only announcements you created. Existing unassigned announcements are read-only.</p>
-<?php if($notice!==''): ?><p role="status"><?= bl_announce_escape($notice) ?></p><?php endif; ?>
-<?php if(!$announcements->num_rows): ?><p>No announcements found.</p><?php else: ?>
-<div style="overflow-x:auto"><table style="width:100%;text-align:center">
-<thead><tr><th>ID</th><th>Title</th><th>Content</th><th>Created At</th><th>Author</th><th>Actions</th></tr></thead><tbody>
-<?php while($row=$announcements->fetch_assoc()): ?>
-<tr><td><?= (int)$row['id'] ?></td><td><?= bl_announce_escape($row['title']) ?></td>
-<td style="white-space:pre-wrap;overflow-wrap:anywhere"><?= bl_announce_escape($row['content']) ?></td>
-<td><?= bl_announce_escape($row['created_at']) ?></td><td><?= bl_announce_escape($row['author_name']??'Legacy / unassigned') ?></td>
-<td><?php if(bl_announce_can_edit($row['author_teacher_id'],$teacher)): ?>
-<form method="POST" action="announcements.php" class="input-container" style="display:inline-block">
-<input type="hidden" name="csrf_token" value="<?= bl_announce_escape(bl_auth_csrf()) ?>">
-<input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-<input type="hidden" name="announcement_action" value="update">
-<label>Title <input type="text" name="title" required maxlength="255" value="<?= bl_announce_escape($row['title']) ?>"></label><br>
-<label>Content <textarea name="content" required maxlength="12000"><?= bl_announce_escape($row['content']) ?></textarea></label>
-<button type="submit" style="background:blue;color:white;padding:.6rem;border:0;border-radius:5px">Update</button></form>
-<form method="POST" action="announcements.php" style="display:inline-block" onsubmit="return confirm('Delete this announcement?');">
-<input type="hidden" name="csrf_token" value="<?= bl_announce_escape(bl_auth_csrf()) ?>">
-<input type="hidden" name="id" value="<?= (int)$row['id'] ?>"><input type="hidden" name="announcement_action" value="delete">
-<button type="submit" style="background:#b00020;color:white;padding:.6rem;border:0;border-radius:5px">Delete</button></form>
-<?php else: ?><span>Read only</span><?php endif; ?></td></tr>
-<?php endwhile; ?></tbody></table></div><?php endif; ?>
-<div id="create_form" style="margin-top:1rem"><h2>Create Announcement</h2>
-<form method="POST" action="announcements.php" style="padding:1rem">
-<input type="hidden" name="csrf_token" value="<?= bl_announce_escape(bl_auth_csrf()) ?>">
-<input type="hidden" name="announcement_action" value="create">
-<p><label>Title <input type="text" name="title" maxlength="255" required class="input_title"></label></p>
-<p><label>Content <textarea name="content" rows="4" maxlength="12000" required style="width:100%"></textarea></label></p>
-<button type="submit" id="addAnnouncementBtn">Create Announcement</button>
-</form></div></section></div></div>
-<script src="../js/account_settings.js"></script></body></html>
+<?php if($notice!==''): ?><p class="bl-notice" role="status"><?= bl_announce_escape($notice) ?></p><?php endif; ?>
+<div class="bl-teacher-announce-layout">
+    <section class="bl-card" aria-labelledby="create-title">
+        <h2 id="create-title">Create announcement</h2>
+        <p class="bl-muted">Announcements are visible across BlueLearn.</p>
+        <form method="post" action="announcements.php">
+            <?php bl_teacher_csrf(); ?>
+            <input type="hidden" name="announcement_action" value="create">
+            <div class="bl-field"><label for="new-title">Title</label><input id="new-title" name="title" maxlength="255" required placeholder="Announcement title"></div>
+            <div class="bl-field"><label for="new-content">Message</label><textarea id="new-content" name="content" rows="6" maxlength="12000" required placeholder="Write your announcement"></textarea></div>
+            <button type="submit" class="bl-button" id="addAnnouncementBtn">Create announcement</button>
+        </form>
+    </section>
+    <section aria-labelledby="existing-title" class="bl-teacher-feed">
+        <div class="bl-teacher-section-head"><div><h2 id="existing-title">Recent announcements</h2><p class="bl-muted">You can edit or delete announcements you created.</p></div><span class="bl-teacher-pill"><?= count($rows) ?> total</span></div>
+        <?php if(!$rows): ?><div class="bl-card bl-teacher-empty"><h3>No announcements yet</h3><p>Use the form to publish your first update.</p></div><?php endif; ?>
+        <?php foreach($rows as $row): $id=(int)$row['id'];$mine=bl_announce_can_edit($row['author_teacher_id'],$teacher); ?>
+        <article class="bl-card bl-teacher-announcement">
+            <div class="bl-teacher-section-head">
+                <div><h3><?= bl_announce_escape($row['title']) ?></h3><p class="bl-muted"><?= bl_announce_escape($row['author_name']??'Legacy / unassigned') ?> · <?= bl_announce_escape($row['created_at']) ?></p></div>
+                <span class="bl-teacher-pill"><?= $mine?'Your announcement':'Read only' ?></span>
+            </div>
+            <p class="bl-teacher-announcement-text"><?= bl_announce_escape($row['content']) ?></p>
+            <?php if($mine): ?>
+                <details class="bl-teacher-edit">
+                    <summary>Edit announcement</summary>
+                    <form method="post" action="announcements.php">
+                        <?php bl_teacher_csrf(); ?>
+                        <input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="announcement_action" value="update">
+                        <div class="bl-field"><label for="title-<?= $id ?>">Title</label><input id="title-<?= $id ?>" name="title" required maxlength="255" value="<?= bl_announce_escape($row['title']) ?>"></div>
+                        <div class="bl-field"><label for="content-<?= $id ?>">Message</label><textarea id="content-<?= $id ?>" name="content" rows="5" maxlength="12000" required><?= bl_announce_escape($row['content']) ?></textarea></div>
+                        <button type="submit" class="bl-button">Save changes</button>
+                    </form>
+                    <form method="post" action="announcements.php" onsubmit="return confirm('Delete this announcement?');" class="bl-teacher-delete-form">
+                        <?php bl_teacher_csrf(); ?>
+                        <input type="hidden" name="id" value="<?= $id ?>"><input type="hidden" name="announcement_action" value="delete">
+                        <button type="submit" class="bl-button bl-button-secondary bl-teacher-danger">Delete announcement</button>
+                    </form>
+                </details>
+            <?php endif; ?>
+        </article>
+        <?php endforeach; ?>
+    </section>
+</div>
+<?php bl_teacher_page_end(); ?>

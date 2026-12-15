@@ -6,7 +6,7 @@ require_once dirname(__DIR__).'/app/Learning/Content.php';
 bl_auth_session();
 bl_auth_session();
 include("connection.php");
-bl_session_guard($conn, 'teacher');
+$me=bl_session_guard($conn, 'teacher');
 
 $logo_location = bl_auth_logo($conn);
 $teacher_id=bl_auth_id('teacher');

@@ -10,10 +10,21 @@ for name in ['account_settings.php', 'teacher_account_settings.php', 'announceme
     if name in ('login.php','teacher_login.php'):
         assert 'SignIn.php' in s
         s=(root/'src/app/Views/SignIn.php').read_text(encoding='utf-8')
-    if 'b8-responsive.css' not in s or 'bl-b8-' not in s:errors.append(name+': missing B8 stylesheet or marker')
+    if name in ('account_settings.php','teacher_account_settings.php'):
+        assert 'AccountSettings.php' in s
+        s=(root/'src/app/Views/AccountSettings.php').read_text(encoding='utf-8')
+    if 'TeacherPage.php' in s:
+        s=(root/'src/app/Views/TeacherPage.php').read_text(encoding='utf-8')
+    if 'b8-responsive.css' not in s or not any(marker in s for marker in ('bl-b8-', 'bl-account-settings', 'bl-teacher-page')):errors.append(name+': missing B8 stylesheet or marker')
 for name in ['account_settings.php', 'teacher_account_settings.php', 'announcements.php', 'view_students.php', 'teacher_grading.php', 'manage_tasks.php', 'student_tasks.php']:
     s=(root/'src/pages'/name).read_text(encoding='utf-8-sig')
-    if 'bl_session_guard' not in s or 'b8-accessibility.js' not in s:errors.append(name+': role or accessibility contract missing')
+    if name in ('account_settings.php','teacher_account_settings.php'):
+        view=(root/'src/app/Views/AccountSettings.php').read_text(encoding='utf-8')
+        if 'bl_session_guard' not in s or 'bl_visual_sidebar' not in view or 'visual-system.js' not in view or 'bl-skip' not in view:errors.append(name+': role or accessibility contract missing')
+    elif 'TeacherPage.php' in s:
+        view=(root/'src/app/Views/TeacherPage.php').read_text(encoding='utf-8')
+        if 'bl_session_guard' not in s or 'bl_visual_sidebar' not in view or 'visual-system.js' not in view or 'bl-skip' not in view:errors.append(name+': role or accessibility contract missing')
+    elif 'bl_session_guard' not in s or 'b8-accessibility.js' not in s:errors.append(name+': role or accessibility contract missing')
 for rel in ('src/app/.htaccess','storage/.htaccess'):
     if 'Require all denied' not in (root/rel).read_text():errors.append(rel+': private guard missing')
 for rel in ('src/css/b8-responsive.css','src/js/b8-accessibility.js'):

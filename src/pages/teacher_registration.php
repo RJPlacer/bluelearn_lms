@@ -222,7 +222,7 @@ include("connection.php");
                     </tr>
                 </table>
             </div>
-            <table style="width: 100%;">
+            <table class="bl-mobile-registration-actions" style="width: 100%;">
                 <tr style="text-align: center;">
                     <td><input type="button" value="Cancel" onclick="window.location.href = 'teacher_login.php'"></td>
                     <td><input type="submit" value="Register account >>" name="register" id="register"></td>

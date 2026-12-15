@@ -1,0 +1,67 @@
+/* Scoped extensions for the teacher portal's shared visual design. */
+.bl-teacher-page .bl-teacher-heading { margin-bottom: 1.4rem; }
+.bl-teacher-page .bl-teacher-heading p { margin: .3rem 0 0; }
+.bl-teacher-page .bl-teacher-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .9rem; margin-bottom: 1rem; }
+.bl-teacher-page .bl-teacher-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: .9rem; }
+.bl-teacher-page .bl-teacher-section-head :is(h2,h3) { margin: 0 0 .25rem; }
+.bl-teacher-page .bl-teacher-section-head p { margin: 0; font-size: .88rem; }
+.bl-teacher-page .bl-teacher-search { margin: 0; flex: 0 1 17rem; }
+.bl-teacher-page .bl-teacher-directory-head,.bl-teacher-page .bl-teacher-directory-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr) minmax(7rem,auto); gap: 1rem; align-items: center; }
+.bl-teacher-page .bl-teacher-directory-head { padding: .65rem .75rem; background: #f1f5f9; font-size: .83rem; font-weight: 650; color: var(--bl-v-muted); border-radius: 5px; }
+.bl-teacher-page .bl-teacher-directory-row { padding: .8rem .75rem; border-bottom: 1px solid var(--bl-v-line); overflow-wrap: anywhere; }
+.bl-teacher-page .bl-teacher-directory-row[hidden] { display:none; }
+.bl-teacher-page .bl-teacher-directory-row .bl-button { justify-self: start; }
+.bl-teacher-page .bl-teacher-student { display: flex; gap: .6rem; align-items: center; min-width: 0; }
+.bl-teacher-page .bl-teacher-student strong { min-width: 0; }
+.bl-teacher-page .bl-teacher-initial { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #e8f1f8; color: var(--bl-v-deep); font-weight: 700; text-transform: uppercase; }
+.bl-teacher-page .bl-teacher-mobile-label { display:none; }
+.bl-teacher-page .bl-teacher-count { margin: .75rem 0 0; font-size: .85rem; }
+.bl-teacher-page .bl-teacher-empty { text-align:center; padding: 1.8rem 1rem; border: 1px dashed var(--bl-v-line); border-radius: var(--bl-v-radius); }
+.bl-teacher-page .bl-teacher-empty h3 { margin: 0; }
+.bl-teacher-page .bl-teacher-announce-layout,.bl-teacher-page .bl-teacher-settings-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:1rem; align-items:start; }
+.bl-teacher-page .bl-teacher-settings-layout { grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); max-width: 64rem; }
+.bl-teacher-page .bl-teacher-feed { min-width: 0; display:grid; gap:.75rem; }
+.bl-teacher-page .bl-teacher-feed > .bl-teacher-section-head { margin-bottom: 0; }
+.bl-teacher-page .bl-teacher-announcement h3 { font-size: 1.05rem; overflow-wrap:anywhere; }
+.bl-teacher-page .bl-teacher-announcement-text { white-space:pre-wrap; overflow-wrap:anywhere; margin:.75rem 0 0; }
+.bl-teacher-page .bl-teacher-pill { padding: .2rem .6rem; border-radius:999px; background:#eaf1f7; color:var(--bl-v-deep); font-size:.76rem; font-weight:650; flex:none; }
+.bl-teacher-page .bl-teacher-edit { border-top:1px solid var(--bl-v-line); margin-top:1rem; padding-top:.65rem; }
+.bl-teacher-page .bl-teacher-edit summary { cursor:pointer; min-height:44px; color:var(--bl-v-action); font-weight:650; padding:.6rem 0; }
+.bl-teacher-page .bl-teacher-delete-form { margin-top:.8rem; }
+.bl-teacher-page .bl-button.bl-teacher-danger { color:#a12535; border-color:#dfb7be; }
+.bl-teacher-page .bl-button.bl-teacher-danger:hover { background:#fff0f2; }
+.bl-teacher-page .bl-teacher-form-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.7rem; border-top:1px solid var(--bl-v-line); margin-top:1rem; padding-top:1rem; }
+.bl-teacher-page .bl-teacher-check { display:flex; align-items:center; gap:.5rem; min-height:44px; }
+.bl-teacher-page .bl-teacher-list { padding-left:1.2rem; line-height:1.8; }
+.bl-teacher-page .bl-teacher-stack { display:grid; gap:1rem; }
+.bl-teacher-page .bl-teacher-field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1rem; }
+.bl-teacher-page .bl-teacher-field-wide { grid-column:1/-1; }
+.bl-teacher-page .bl-teacher-row-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+.bl-teacher-page .bl-teacher-row-actions .bl-button { min-height:40px; padding:.4rem .65rem; font-size:.85rem; }
+.bl-teacher-page .bl-teacher-table { margin:.8rem 0; overflow:auto; max-width:100%; }
+.bl-teacher-page .bl-teacher-table td { overflow-wrap:anywhere; white-space:normal; }
+.bl-teacher-page .bl-teacher-table .bl-teacher-desc { max-width:22rem; white-space:pre-wrap; }
+.bl-teacher-page .bl-teacher-criteria { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:.65rem; margin-bottom:.65rem; }
+.bl-teacher-page .bl-teacher-tabbar { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:.9rem; }
+.bl-teacher-page [hidden] { display:none !important; }
+@media(max-width:75rem) and (min-width:56.01rem) {
+ .bl-teacher-page .bl-teacher-announce-layout,.bl-teacher-page .bl-teacher-settings-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:56rem) {
+ .bl-teacher-page .bl-teacher-announce-layout,.bl-teacher-page .bl-teacher-settings-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:42rem) {
+ .bl-teacher-page .bl-teacher-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+ .bl-teacher-page .bl-teacher-metrics .bl-card { padding:.8rem; }
+ .bl-teacher-page .bl-teacher-directory-head { display:none; }
+ .bl-teacher-page .bl-teacher-directory-row { grid-template-columns:minmax(0,1fr); gap:.5rem; padding:.9rem 0; }
+ .bl-teacher-page .bl-teacher-directory-row .bl-button { justify-self:stretch; }
+ .bl-teacher-page .bl-teacher-mobile-label { display:block; color:var(--bl-v-muted); font-size:.78rem; font-weight:650; }
+ .bl-teacher-page .bl-teacher-search { flex-basis:100%; }
+ .bl-teacher-page .bl-teacher-field-grid,.bl-teacher-page .bl-teacher-criteria { grid-template-columns:minmax(0,1fr); }
+ .bl-teacher-page .bl-teacher-form-actions .bl-button,.bl-teacher-page .bl-teacher-announce-layout form>.bl-button { width:100%; }
+}
+@media(max-width:42rem) {
+ .bl-teacher-page .bl-teacher-table table:not(.bl-mobile-rows) { min-width:36rem; }
+ .bl-teacher-page .bl-teacher-table .bl-teacher-pill { white-space:nowrap; }
+}

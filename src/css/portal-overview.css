@@ -34,3 +34,8 @@
 .bl-portal .bl-portal-pagination {justify-content:flex-end;}
 @media(max-width:56rem) {.bl-portal .bl-portal-layout {grid-template-columns:1fr;} .bl-portal .bl-portal-sidebar {gap:.6rem;} .bl-portal .bl-portal-sidebar nav,.bl-portal .bl-portal-sidebar-bottom {display:flex;flex-wrap:wrap;} .bl-portal .bl-portal-sidebar .bl-brand {padding-bottom:.5rem;} .bl-portal .bl-portal-sidebar-bottom {margin-top:0;}}
 @media(max-width:30rem) {.bl-portal .bl-enroll form,.bl-portal .bl-enroll .bl-field,.bl-portal .bl-enroll button {width:100%;} .bl-portal .bl-portal-pagination {justify-content:flex-start;}}
+
+/* Avoid stretching the collapsed navigation row on short mobile pages. */
+@media (max-width:56rem) {
+    .bl-portal .bl-portal-layout { grid-template-rows: auto 1fr; align-content: start; }
+}

@@ -4,7 +4,7 @@ require_once __DIR__ . '/course_security.php';
 require_once dirname(__DIR__).'/app/Learning/Content.php';
 bl_auth_session();
 require __DIR__ . '/connection.php';
-bl_session_guard($conn,'teacher'); $teacher=bl_auth_id('teacher');
+$me=bl_session_guard($conn,'teacher'); $teacher=bl_auth_id('teacher');
 $lesson_id=bl_course_id($_GET['lesson_id']??null);
 $stmt=$conn->prepare('SELECT l.* FROM lessons l JOIN courses c ON c.id=l.course_id WHERE l.id=? AND c.teacher_id=?');
 $stmt->bind_param('ii',$lesson_id,$teacher); $stmt->execute(); $lesson=$stmt->get_result()->fetch_assoc(); $stmt->close();

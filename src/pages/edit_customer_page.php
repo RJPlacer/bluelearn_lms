@@ -6,4 +6,21 @@ if(($_SERVER['REQUEST_METHOD']??'')==='POST'){
 }
 if(($_SERVER['REQUEST_METHOD']??'')!=='GET')bl_admin_abort(405,'Method not allowed.');
 $st=$conn->prepare('SELECT records_per_page,sort_order FROM pagination_settings WHERE teacher_id=? LIMIT 1');$st->bind_param('i',$id);$st->execute();$row=$st->get_result()->fetch_assoc()??[];$st->close();
-bl_admin_header('Teacher preferences');?><section><h2>Course list settings</h2><?php if(isset($_GET['saved'])): ?><p>Settings saved.</p><?php endif; ?><form method="post"><?= bl_admin_token() ?><label>Courses per page <input type="number" name="records_per_page" min="1" max="50" value="<?= (int)($row['records_per_page']??3) ?>" required></label><label>Sort <select name="sort_order"><option value="ASC" <?= ($row['sort_order']??'ASC')==='ASC'?'selected':'' ?>>Ascending</option><option value="DESC" <?= ($row['sort_order']??'')==='DESC'?'selected':'' ?>>Descending</option></select></label><button>Save preferences</button></form><p><a href="teacher_home.php">Return to dashboard</a></p><p>School-wide appearance is managed by administrators.</p><a href="admin_login.php">Administrator sign in</a></section><?php bl_admin_footer(); ?>
+require dirname(__DIR__).'/app/Views/TeacherPage.php';
+bl_teacher_page_start('edit_customer_page.php',$teacher['username'],'Course list preferences','Choose how courses are displayed in your personal teaching workspace.');
+?>
+<div class="bl-teacher-settings-layout">
+    <section class="bl-card">
+        <h2>Course display</h2>
+        <p class="bl-muted">These settings apply to your account only.</p>
+        <?php if(isset($_GET['saved'])): ?><p class="bl-notice" role="status">Settings saved.</p><?php endif; ?>
+        <form method="post">
+            <?= bl_admin_token() ?>
+            <div class="bl-field"><label for="records_per_page">Courses per page</label><input type="number" id="records_per_page" name="records_per_page" min="1" max="50" value="<?= (int)($row['records_per_page']??3) ?>" required aria-describedby="page-help"><small class="bl-muted" id="page-help">Choose a value from 1 to 50.</small></div>
+            <div class="bl-field"><label for="sort_order">Course order</label><select id="sort_order" name="sort_order"><option value="ASC" <?= ($row['sort_order']??'ASC')==='ASC'?'selected':'' ?>>Ascending</option><option value="DESC" <?= ($row['sort_order']??'')==='DESC'?'selected':'' ?>>Descending</option></select></div>
+            <div class="bl-teacher-form-actions"><a class="bl-button bl-button-secondary" href="teacher_courses.php">View courses</a><button type="submit" class="bl-button">Save preferences</button></div>
+        </form>
+    </section>
+    <aside class="bl-card"><h2>About these preferences</h2><p class="bl-muted">Course list settings adjust the number and ordering of courses shown in your workspace. School-wide appearance is managed by administrators.</p><a href="teacher_home.php">Return to dashboard</a></aside>
+</div>
+<?php bl_teacher_page_end(); ?>

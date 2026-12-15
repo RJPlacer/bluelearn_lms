@@ -1,7 +1,7 @@
 <?php
 require_once dirname(__DIR__).'/app/Support/Frontend.php';
 require_once __DIR__.'/grade_security.php'; bl_auth_session(); require __DIR__.'/connection.php';
-bl_session_guard($conn,'teacher'); $teacher=bl_auth_id('teacher');
+$me=bl_session_guard($conn,'teacher'); $teacher=bl_auth_id('teacher');
 $chosen_id=bl_course_id($_GET['chosen_id']??null); $chosen_course=bl_course_id($_GET['chosen_course']??null);
 $user_info=bl_grade_context($conn,$chosen_course,$chosen_id,$teacher); $chosen_username=$user_info['username'];
 $url=bl_grade_url($chosen_course,$chosen_id);

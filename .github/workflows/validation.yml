@@ -40,7 +40,9 @@ jobs:
           composer validate --no-check-publish
           composer install --no-interaction --prefer-dist --no-progress
       - name: Syntax, role contracts, history and C1 regression
-        run: python -B scripts/check_c1_11.py --history
+        run: |
+          python -B scripts/check_c1_11.py --history
+          python -B scripts/check_mobile_layout.py
       - name: Multi-page PDF content and layout regression
         run: |
           sudo apt-get update
