@@ -9,7 +9,7 @@ function bl_notifications_bounds(string $now): array {
     if(!$date||$date->format('Y-m-d H:i:s')!==$now)throw new RuntimeException('Database clock unavailable.');
     return [$date->modify('-30 days')->format('Y-m-d H:i:s'),$now,$date->modify('+7 days')->format('Y-m-d H:i:s'),$date->modify('-14 days')->format('Y-m-d H:i:s')];
 }
-function bl_notifications_query(string $role,int $uid,array $bounds,string $filter,int $page): array {
+function bl_notifications_query(string $role,int $uid,array $bounds,string $filter,int $page,bool $countOnly=false): array {
     if(!in_array($role,['student','teacher'],true)||$uid<1||$filter!==bl_notifications_filter($filter)||$page<1||$page>10000)throw new InvalidArgumentException('Invalid notification context.');
     [$past,$now,$future,$recent]=$bounds;$scope=bl_modules_scope($role);$student=$role==='student';$parts=[];$args=[];$types='';
     if($filter!=='updates'){
@@ -26,8 +26,16 @@ function bl_notifications_query(string $role,int $uid,array $bounds,string $filt
         array_push($args,$uid,$uid,$recent,$now);$types.='iiss';
     }
     if(!$parts)return ['sql'=>null,'types'=>'','args'=>[]];
-    $sql='SELECT * FROM ('.implode(' UNION ALL ',$parts).') notices';
+    $sql=($countOnly?'SELECT COUNT(*) AS total FROM (':'SELECT * FROM (').implode(' UNION ALL ',$parts).') notices';
     if($filter!=='all'){$sql.=' WHERE category=?';$args[]=$filter;$types.='s';}
+    if($countOnly)return compact('sql','types','args');
     $sql.=" ORDER BY CASE category WHEN 'upcoming' THEN 0 WHEN 'updates' THEN 1 ELSE 2 END,CASE WHEN category='upcoming' THEN event_at ELSE NULL END ASC,CASE WHEN category<>'upcoming' THEN event_at ELSE NULL END DESC,course_id,kind,item_id LIMIT 31 OFFSET ?";
     $args[]=($page-1)*30;$types.='i';return ['sql'=>$sql,'types'=>$types,'args'=>$args];
+}
+function bl_notifications_db_now(mysqli $conn): string {
+    return $conn->query("SELECT DATE_FORMAT(NOW(),'%Y-%m-%d %H:%i:%s')")->fetch_row()[0];
+}
+function bl_notifications_total(mysqli $conn, string $role, int $id): int {
+    $query=bl_notifications_query($role,$id,bl_notifications_bounds(bl_notifications_db_now($conn)),'all',1,true);
+    return (int)bl_modules_rows($conn,$query['sql'],$query['types'],$query['args'])[0]['total'];
 }

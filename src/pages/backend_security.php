@@ -67,8 +67,46 @@ function bl_backend_profile_photo(mysqli $conn,array $me,string $field,string $r
     // Old images are kept until the separate upload/storage audit.
     $_SESSION['bl_profile_notice']='Profile image updated.';bl_auth_redirect($return);
 }
+const BL_BACKEND_DIRECTORY_SCOPE = "
+    FROM enrolled_course e
+    JOIN courses c ON c.id = e.course_id
+    JOIN users u ON u.id = e.user_id
+    WHERE c.teacher_id = ? AND u.role = 'student'";
+
 function bl_backend_directory(mysqli $conn,int $teacher,?int $course=null): array {
-    $sql='SELECT DISTINCT u.id,u.username,c.id AS course_id,c.course_name FROM enrolled_course e JOIN courses c ON c.id=e.course_id JOIN users u ON u.id=e.user_id WHERE c.teacher_id=? AND u.role=\'student\'';
+    $sql='SELECT DISTINCT u.id,u.username,c.id AS course_id,c.course_name'.BL_BACKEND_DIRECTORY_SCOPE;
     if($course!==null)$sql.=' AND c.id=?';$sql.=' ORDER BY u.username,u.id,c.course_name,c.id';
     $st=$conn->prepare($sql);if($course===null)$st->bind_param('i',$teacher);else $st->bind_param('ii',$teacher,$course);$st->execute();$rows=$st->get_result()->fetch_all(MYSQLI_ASSOC);$st->close();return $rows;
+}
+
+function bl_backend_directory_page(mysqli $conn, int $teacher, string $search, int $page): array {
+    $stats = $conn->execute_query(
+        'SELECT COUNT(DISTINCT u.id) AS students, COUNT(DISTINCT c.id) AS courses,
+                COUNT(DISTINCT u.id, c.id) AS enrollments'.BL_BACKEND_DIRECTORY_SCOPE,
+        [$teacher]
+    )->fetch_assoc();
+
+    $scope = BL_BACKEND_DIRECTORY_SCOPE;
+    $params = [$teacher];
+    $matches = (int) $stats['enrollments'];
+    if ($search !== '') {
+        $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
+        $scope .= " AND (u.username LIKE ? ESCAPE '!' OR c.course_name LIKE ? ESCAPE '!')";
+        $params = [$teacher, $pattern, $pattern];
+        $matches = (int) $conn->execute_query(
+            'SELECT COUNT(DISTINCT u.id, c.id)'.$scope, $params
+        )->fetch_row()[0];
+    }
+
+    $pageSize = 25;
+    $totalPages = max(1, (int) ceil($matches / $pageSize));
+    $page = min(max(1, $page), $totalPages);
+    $offset = ($page - 1) * $pageSize;
+    $rows = $conn->execute_query(
+        'SELECT DISTINCT u.id, u.username, c.id AS course_id, c.course_name'.$scope.
+        ' ORDER BY u.username, u.id, c.course_name, c.id LIMIT ? OFFSET ?',
+        [...$params, $pageSize, $offset]
+    )->fetch_all(MYSQLI_ASSOC);
+
+    return compact('stats', 'matches', 'page', 'totalPages', 'offset', 'rows');
 }

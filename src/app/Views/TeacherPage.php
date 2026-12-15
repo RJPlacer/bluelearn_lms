@@ -32,6 +32,16 @@ function bl_teacher_page_start(string $route, string $username, string $title, s
     <?php
 }
 function bl_teacher_page_end(): void { echo '</main></div></div></body></html>'; }
+function bl_teacher_pagination(int $page, int $totalPages, callable $url, string $label): void {
+    if ($totalPages <= 1) return;
+    ?>
+    <nav class="bl-actions bl-portal-pagination" aria-label="<?= bl_visual_escape($label) ?>">
+        <?php if ($page > 1): ?><a class="bl-button bl-button-secondary" href="<?= bl_visual_escape($url($page - 1)) ?>">Previous</a><?php endif; ?>
+        <span>Page <?= $page ?> of <?= $totalPages ?></span>
+        <?php if ($page < $totalPages): ?><a class="bl-button bl-button-secondary" href="<?= bl_visual_escape($url($page + 1)) ?>">Next</a><?php endif; ?>
+    </nav>
+    <?php
+}
 function bl_teacher_csrf(): void { ?>
     <input type="hidden" name="csrf_token" value="<?= bl_visual_escape(bl_auth_csrf()) ?>">
 <?php }

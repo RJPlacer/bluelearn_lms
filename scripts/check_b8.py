@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 root=Path(__file__).resolve().parents[1]
 errors=[]
-for name in ['account_settings.php', 'teacher_account_settings.php', 'announcements.php', 'view_students.php', 'teacher_grading.php', 'manage_tasks.php', 'student_tasks.php', 'index.php', 'about.php', 'contact_us.php', 'login.php', 'teacher_login.php', 'registration.php', 'teacher_registration.php', 'admin_security.php']:
+for name in ['account_settings.php', 'teacher_account_settings.php', 'announcements.php', 'view_students.php', 'teacher_grading.php', 'manage_tasks.php', 'student_tasks.php', 'index.php', 'about.php', 'contact_us.php', 'login.php', 'teacher_login.php', 'registration.php', 'teacher_registration.php', 'verify_email.php', 'admin_security.php']:
     p=root/'src/pages'/name
     s=p.read_text(encoding='utf-8-sig')
     if name in ('login.php','teacher_login.php'):
@@ -13,6 +13,13 @@ for name in ['account_settings.php', 'teacher_account_settings.php', 'announceme
     if name in ('account_settings.php','teacher_account_settings.php'):
         assert 'AccountSettings.php' in s
         s=(root/'src/app/Views/AccountSettings.php').read_text(encoding='utf-8')
+    if name in ('registration.php','teacher_registration.php','verify_email.php'):
+        if name != 'verify_email.php':
+            assert 'Registration.php' in s
+            s=(root/'src/app/Views/Registration.php').read_text(encoding='utf-8')
+        if not all(marker in s for marker in ('registration.css','visual-system.css','bl-account-entry','bl-skip')):
+            errors.append(name+': responsive account entry layout missing')
+        continue
     if 'TeacherPage.php' in s:
         s=(root/'src/app/Views/TeacherPage.php').read_text(encoding='utf-8')
     if 'b8-responsive.css' not in s or not any(marker in s for marker in ('bl-b8-', 'bl-account-settings', 'bl-teacher-page')):errors.append(name+': missing B8 stylesheet or marker')

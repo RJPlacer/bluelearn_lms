@@ -24,20 +24,24 @@ def static_checks(php):
     js=(ROOT/"src/js/visual-system.js").read_text()
     assert "BlueLearn mobile pass" in css and "max-width:56rem" in css and "max-width:42rem" in css
     assert "grid-template-columns:minmax(0,1fr)" in css
-    assert "bl-mobile-registration-actions" in css and "bl-mobile-profile-row" in css
+    assert "bl-mobile-profile-row" in css
     assert "bl-mobile-rows" in css and "bl-mobile-scroll-hint" in css
     assert "scroll sideways" in js and "aria-describedby" in js and "aria-hidden" in js and "ResizeObserver" in js
-    for page in ("registration.php","teacher_registration.php"):
-        assert "bl-mobile-registration-actions" in (ROOT/"src/pages"/page).read_text()
+    registration_css = (ROOT/"src/css/registration.css").read_text(encoding="utf-8")
+    registration_view = (ROOT/"src/app/Views/Registration.php").read_text(encoding="utf-8")
+    assert ".bl-entry-fields" in registration_css and "grid-template-columns: minmax(0, 1fr)" in registration_css
+    assert "bl-entry-actions" in registration_view and "loginTable" not in registration_view
     for page in ("account_settings.php","teacher_account_settings.php"):
         source=(ROOT/"src/pages"/page).read_text()
         assert "AccountSettings.php" in source and "bl_session_guard" in source
     profile=(ROOT/"src/app/Views/AccountSettings.php").read_text()
     assert "bl-settings-fields" in profile and "update_personal_info.php" in profile and "csrf_token" in profile
-    for page in ("registration.php","teacher_registration.php","account_settings.php","teacher_account_settings.php"):
+    for page in ("registration.php","teacher_registration.php","verify_email.php","account_settings.php","teacher_account_settings.php"):
         subprocess.run([php,"-l",str(ROOT/"src/pages"/page)],check=True)
+    subprocess.run([php,"-l",str(ROOT/"src/app/Views/Registration.php")],check=True)
     if shutil.which("node"):
         subprocess.run(["node","--check",str(ROOT/"src/js/visual-system.js")],check=True)
+        subprocess.run(["node","--check",str(ROOT/"src/js/account-entry.js")],check=True)
     print("PASS: responsive form, table, accessible menu and scroll contracts.")
 
 def browser_checks(php,mysql,port,user,chromium):

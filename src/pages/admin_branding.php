@@ -47,18 +47,65 @@ $logo=$conn->query('SELECT id,file_path FROM lms_logo ORDER BY id LIMIT 1')->fet
 $page=filter_var($_GET['page']??1,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>1000000]])?:1;$offset=($page-1)*20;
 $st=$conn->prepare('SELECT id,image_path,title,description FROM slideshow ORDER BY id LIMIT 21 OFFSET ?');$st->bind_param('i',$offset);$st->execute();$slides=$st->get_result()->fetch_all(MYSQLI_ASSOC);$st->close();$more=count($slides)>20;if($more)array_pop($slides);
 $notice=$_SESSION['bl_brand_notice']??'';unset($_SESSION['bl_brand_notice']);
-bl_admin_header('Logo and slideshow'); ?>
-<p><a href="admin_dashboard.php">Return to administration</a> &middot; <a href="index.php">View public site</a></p>
-<?php if($notice): ?><p class="notice" role="status"><?= bl_admin_e($notice) ?></p><?php endif; ?>
-<p class="muted">Public branding images only. PNG, JPEG or GIF, max 4 MB, max 4096 pixels per side and 8 megapixels. All new images are converted to static PNG. Do not upload private academic records or personal information here.</p>
-<section><h2>School logo</h2><?php $preview=bl_ui_brand_url('logo');if($preview!==''): ?><img src="<?= $preview ?>" alt="Current school logo" style="max-width:200px;max-height:140px;object-fit:contain"><?php endif; ?>
-<form method="post" enctype="multipart/form-data"><?= bl_admin_token() ?><label>Replace logo <input type="file" name="image" accept="image/png,image/jpeg,image/gif" required></label><button name="action" value="logo">Save logo</button></form></section>
-<section><h2>Add slideshow image</h2><form method="post" enctype="multipart/form-data"><?= bl_admin_token() ?><label>Title <input name="title" maxlength="255" required></label><label>Description <textarea name="description" maxlength="4000" rows="3"></textarea></label><label>Image <input type="file" name="image" accept="image/png,image/jpeg,image/gif" required></label><button name="action" value="add_slide">Add slide</button></form></section>
-<section><h2>Existing slideshow images</h2><?php if(!$slides): ?><p>No slides on this page.</p><?php endif; ?>
-<?php foreach($slides as $slide): $preview=bl_ui_brand_url('slide',(int)$slide['id']); ?>
-<article style="border-bottom:1px solid #d7e1ee;padding:1rem 0"><h3>Slide <?= (int)$slide['id'] ?></h3>
-<?php if($preview!==''): ?><img src="<?= $preview ?>" alt="<?= bl_admin_e($slide['title']) ?>" style="max-width:100%;max-height:180px;object-fit:contain"><?php else: ?><p>Image preview unavailable.</p><?php endif; ?>
-<form method="post" enctype="multipart/form-data"><?= bl_admin_token() ?><input type="hidden" name="slide_id" value="<?= (int)$slide['id'] ?>"><label>Title <input name="title" maxlength="255" value="<?= bl_admin_e($slide['title']) ?>" required></label><label>Description <textarea name="description" maxlength="4000" rows="3"><?= bl_admin_e($slide['description']) ?></textarea></label><label>Replace image (optional) <input type="file" name="image" accept="image/png,image/jpeg,image/gif"></label><button name="action" value="edit_slide">Save changes</button></form>
-<form method="post" onsubmit="return confirm('Remove this slide from the public site?')"><?= bl_admin_token() ?><input type="hidden" name="slide_id" value="<?= (int)$slide['id'] ?>"><button class="danger" name="action" value="delete_slide">Remove slide</button></form></article>
-<?php endforeach; ?><p><?php if($page>1): ?><a href="?page=<?= $page-1 ?>">Previous</a><?php endif; ?> Page <?= $page ?> <?php if($more): ?><a href="?page=<?= $page+1 ?>">Next</a><?php endif; ?></p>
-<p class="muted">Removed or replaced images are retained on disk for recovery; the corresponding slide is no longer listed. Physical cleanup is a separate maintenance task.</p></section><?php bl_admin_footer(); ?>
+bl_admin_header('Logo and slideshow', $admin['username']); ?>
+<div class="bl-admin-section-head bl-admin-branding-intro">
+    <p class="bl-muted">Manage the images shown on the public BlueLearn site.</p>
+    <a class="bl-button bl-button-secondary" href="index.php"><?= bl_visual_icon('globe') ?> View public site</a>
+</div>
+<?php if($notice): ?><p class="bl-notice" role="status"><?= bl_admin_e($notice) ?></p><?php endif; ?>
+<p class="bl-muted" id="branding-image-rules">Use public PNG, JPEG or GIF images up to 4 MB, 4096 pixels per side, and 8 megapixels. BlueLearn saves uploads as static PNGs.</p>
+<div class="bl-admin-settings-grid bl-admin-branding-grid">
+    <section class="bl-card bl-admin-section" aria-labelledby="school-logo-heading">
+        <h2 id="school-logo-heading"><?= bl_visual_icon('image') ?> School logo</h2>
+        <?php $preview=bl_ui_brand_url('logo'); ?>
+        <?php if($preview!==''): ?><div class="bl-admin-brand-preview bl-admin-logo-preview"><img src="<?= bl_admin_e($preview) ?>" alt="Current school logo"></div><?php endif; ?>
+        <form method="post" enctype="multipart/form-data">
+            <?= bl_admin_token() ?>
+            <div class="bl-field"><label for="branding-logo">Replace logo</label><input id="branding-logo" type="file" name="image" accept="image/png,image/jpeg,image/gif" aria-describedby="branding-image-rules" required></div>
+            <button class="bl-button" name="action" value="logo"><?= bl_visual_icon('upload') ?> Save logo</button>
+        </form>
+    </section>
+    <section class="bl-card bl-admin-section" aria-labelledby="add-slide-heading">
+        <h2 id="add-slide-heading"><?= bl_visual_icon('images') ?> Add slideshow image</h2>
+        <form method="post" enctype="multipart/form-data">
+            <?= bl_admin_token() ?>
+            <div class="bl-field"><label for="new-slide-title">Title</label><input id="new-slide-title" name="title" maxlength="255" required></div>
+            <div class="bl-field"><label for="new-slide-description">Description</label><textarea id="new-slide-description" name="description" maxlength="4000" rows="3"></textarea></div>
+            <div class="bl-field"><label for="new-slide-image">Image</label><input id="new-slide-image" type="file" name="image" accept="image/png,image/jpeg,image/gif" aria-describedby="branding-image-rules" required></div>
+            <button class="bl-button" name="action" value="add_slide"><?= bl_visual_icon('plus') ?> Add slide</button>
+        </form>
+    </section>
+</div>
+<section class="bl-admin-section" id="slideshow" aria-labelledby="slideshow-heading">
+    <div class="bl-admin-section-head"><h2 id="slideshow-heading">Existing slideshow images</h2><span class="bl-muted"><?= count($slides) ?> on this page</span></div>
+    <?php if(!$slides): ?><p class="bl-card">No slides on this page.</p><?php endif; ?>
+    <div class="bl-admin-slides">
+    <?php foreach($slides as $slide): $id=(int)$slide['id']; $preview=bl_ui_brand_url('slide',$id); ?>
+        <article class="bl-card bl-admin-slide">
+            <div>
+                <h3><?= bl_admin_e($slide['title'] ?: 'Untitled slide') ?></h3>
+                <?php if($preview!==''): ?><div class="bl-admin-brand-preview"><img src="<?= bl_admin_e($preview) ?>" alt="" loading="lazy"></div><?php else: ?><p class="bl-muted">Image preview unavailable.</p><?php endif; ?>
+            </div>
+            <div>
+                <form method="post" enctype="multipart/form-data">
+                    <?= bl_admin_token() ?><input type="hidden" name="slide_id" value="<?= $id ?>">
+                    <div class="bl-field"><label for="slide-title-<?= $id ?>">Title</label><input id="slide-title-<?= $id ?>" name="title" maxlength="255" value="<?= bl_admin_e($slide['title']) ?>" required></div>
+                    <div class="bl-field"><label for="slide-description-<?= $id ?>">Description</label><textarea id="slide-description-<?= $id ?>" name="description" maxlength="4000" rows="3"><?= bl_admin_e($slide['description']) ?></textarea></div>
+                    <div class="bl-field"><label for="slide-image-<?= $id ?>">Replace image (optional)</label><input id="slide-image-<?= $id ?>" type="file" name="image" accept="image/png,image/jpeg,image/gif" aria-describedby="branding-image-rules"></div>
+                    <button class="bl-button" name="action" value="edit_slide"><?= bl_visual_icon('pencil') ?> Save changes</button>
+                </form>
+                <form class="bl-admin-spaced" method="post" onsubmit="return confirm('Remove this slide from the public site?')">
+                    <?= bl_admin_token() ?><input type="hidden" name="slide_id" value="<?= $id ?>">
+                    <button class="bl-button bl-button-secondary bl-admin-danger" name="action" value="delete_slide"><?= bl_visual_icon('trash-2') ?> Remove slide</button>
+                </form>
+            </div>
+        </article>
+    <?php endforeach; ?>
+    </div>
+    <?php if($page>1 || $more): ?><nav class="bl-admin-pagination" aria-label="Slideshow pages">
+        <?php if($page>1): ?><a class="bl-button bl-button-secondary" href="?page=<?= $page-1 ?>#slideshow">Previous</a><?php endif; ?>
+        <span>Page <?= $page ?></span>
+        <?php if($more): ?><a class="bl-button bl-button-secondary" href="?page=<?= $page+1 ?>#slideshow">Next</a><?php endif; ?>
+    </nav><?php endif; ?>
+    <p class="bl-muted bl-admin-spaced">BlueLearn retains replaced and removed files on disk for recovery.</p>
+</section><?php bl_admin_footer(); ?>

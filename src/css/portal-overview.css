@@ -23,11 +23,11 @@
 .bl-portal .bl-course-card,.bl-portal .bl-tool-card {display:flex;flex-direction:column;gap:.35rem;overflow-wrap:anywhere;}
 .bl-portal h3 {font-size:1.1rem;margin:.3rem 0;}
 .bl-portal .bl-course-card p,.bl-portal .bl-tool-card p {color:var(--bl-muted);white-space:pre-wrap;}
-.bl-portal .bl-course-card .bl-button,.bl-portal .bl-tool-card span {margin-top:auto;align-self:flex-start;}
+.bl-portal .bl-course-card .bl-button,.bl-portal .bl-tool-action {margin-top:auto;align-self:flex-start;}
 .bl-portal .bl-tool-card {color:var(--bl-text);text-decoration:none;}
 .bl-portal .bl-tool-card:hover {border-color:var(--bl-brand);}
-.bl-portal .bl-tool-card img {width:2rem;height:2rem;object-fit:contain;}
-.bl-portal .bl-tool-card span {color:var(--bl-action);font-weight:650;}
+.bl-portal .bl-tool-icon {display:grid;place-items:center;align-self:flex-start;width:2.5rem;height:2.5rem;border-radius:.5rem;background:#e7f1f8;color:var(--bl-brand-deep);font-size:1.25rem;}
+.bl-portal .bl-tool-action {color:var(--bl-action);font-weight:650;}
 .bl-portal .bl-announcements {display:grid;gap:.8rem;}
 .bl-portal .bl-announcement-date {font-size:.83rem;}
 .bl-portal .bl-announcement-text {overflow-wrap:anywhere;margin-bottom:0;}

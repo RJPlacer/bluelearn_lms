@@ -62,8 +62,6 @@
  .bl-b8-public .container {max-width:100%;}
  .bl-b8-auth .mainContent form {padding:.75rem;}
  .bl-b8-auth #loginTable td {overflow-wrap:anywhere;}
- .bl-b8-auth.bl-b8-registration #loginTable,.bl-b8-auth.bl-b8-registration #loginTable tbody,.bl-b8-auth.bl-b8-registration #loginTable tr,.bl-b8-auth.bl-b8-registration #loginTable td {display:block;width:100%!important;}
- .bl-b8-auth.bl-b8-registration #loginTable td {padding:.25rem 0;}
  .bl-b8-admin header {padding:.8rem;}
  .bl-b8-admin main {padding:.65rem;margin:1rem auto;}
  .bl-b8-admin section {padding:.8rem;}

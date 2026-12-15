@@ -27,6 +27,36 @@
       }
     });
   });
+  document.querySelectorAll("[data-bl-nav-role]").forEach(nav => {
+    const role = nav.dataset.blNavRole;
+    nav.querySelectorAll("[data-bl-nav-section]").forEach(group => {
+      const key = "bluelearn.nav." + role + "." + group.dataset.blNavSection;
+      try {
+        if (!group.querySelector("[aria-current]") && localStorage.getItem(key) === "closed") group.open = false;
+      } catch {
+        // Native disclosure still works when storage is unavailable.
+      }
+      group.querySelector("summary").addEventListener("click", event => {
+        if (event.defaultPrevented) return;
+        try { localStorage.setItem(key, group.open ? "closed" : "open"); } catch {}
+      });
+    });
+    if (role === "admin" && location.pathname.endsWith("/admin_dashboard.php")) {
+      const overview = nav.querySelector('a[href="admin_dashboard.php"]');
+      const sections = Array.from(nav.querySelectorAll('a[href^="admin_dashboard.php#"]'));
+      const updateLocation = () => {
+        const active = sections.find(link => link.hash === location.hash);
+        sections.forEach(link => link.removeAttribute("aria-current"));
+        if (active) {
+          overview?.removeAttribute("aria-current");
+          active.setAttribute("aria-current", "location");
+          active.closest("details").open = true;
+        } else overview?.setAttribute("aria-current", "page");
+      };
+      updateLocation();
+      window.addEventListener("hashchange", updateLocation);
+    }
+  });
   const legacyMenu=document.getElementById("menuDivID");
   const legacyLogo=document.querySelector(".bl-b8-portal .headerDiv .menuBtn");
   if(legacyMenu&&legacyLogo){
@@ -59,7 +89,7 @@
   });
   // Opt in only the simple, known tables. No cell values or form controls are replaced.
   const phone = window.matchMedia("(max-width: 42rem)");
-  const targets = document.querySelectorAll(".bl-c2-table table, #student_lessons_table, #student_task_table, #lesson_table");
+  const targets = document.querySelectorAll(".bl-c2-table table, .bl-admin-accounts table, .bl-management-table table, #student_lessons_table, #student_task_table, #lesson_table");
   targets.forEach(table => {
     const header = table.tHead;
     if (!header || header.rows.length !== 1 || !table.tBodies.length) return;
@@ -95,7 +125,7 @@
         index+=cell.colSpan;
       });
     });
-    const wrap=table.closest(".bl-c2-table,.bl-b4-table");
+    const wrap=table.closest(".bl-c2-table,.bl-b4-table,.bl-admin-accounts,.bl-management-table");
     if (wrap) wrap.classList.add("bl-mobile-table-wrap");
   });
   // Horizontal scrolling still serves complex tables with multi-column headers.
@@ -125,5 +155,76 @@
   // Preserve existing public/recovery forms; add accessible labels for legacy single-field controls.
   document.querySelectorAll(".bl-v-recovery input[placeholder]:not([aria-label]):not([id])").forEach(input => {
     if (!input.closest("label")) input.setAttribute("aria-label", input.placeholder);
+  });
+})();
+
+(() => {
+  function poll(interval, callback) {
+    let pending = false;
+    const run = async () => {
+      if (document.hidden || pending) return;
+      pending = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try { await callback(controller.signal); } catch {
+        // Keep the currently displayed information until the next successful request.
+      } finally {
+        clearTimeout(timeout);
+        pending = false;
+      }
+    };
+    setInterval(run, interval);
+    document.addEventListener("visibilitychange", run);
+    return run;
+  }
+
+  const badges = Array.from(document.querySelectorAll("[data-bl-count]"));
+  if (badges.length) {
+    const updateCounts = poll(30000, async signal => {
+      const response = await fetch("portal_counts.php", {
+        signal, credentials: "same-origin", cache: "no-store", redirect: "error",
+        headers: {"Accept": "application/json"}
+      });
+      if (!response.ok) return;
+      const counts = await response.json();
+      const descriptions = {messages: "unread", notifications: "active", students: "total", announcements: "total", accounts: "total"};
+      badges.forEach(badge => {
+        const key = badge.dataset.blCount;
+        const label = badge.dataset.blCountLabel;
+        const count = counts[key];
+        const hasCount = Number.isSafeInteger(count) && count > 0;
+        badge.hidden = !hasCount;
+        badge.textContent = hasCount ? (count > 99 ? "99+" : String(count)) : "";
+        const link = badge.closest("a");
+        if (link) link.setAttribute("aria-label", hasCount ? label + ", " + count + " " + descriptions[key] : label);
+      });
+    });
+    updateCounts();
+  }
+
+  const regions = Array.from(document.querySelectorAll("[data-bl-live][id]"));
+  if (!regions.length) return;
+  const refreshUrl = new URL(location.href);
+  refreshUrl.hash = "";
+  refreshUrl.searchParams.set("bl_live", "1");
+  const canRefresh = region => {
+    if (region.contains(document.activeElement) || region.querySelector("details[open]")) return false;
+    const selection = document.getSelection();
+    if (selection && !selection.isCollapsed && region.contains(selection.anchorNode)) return false;
+    const history = region.querySelector("[data-bl-live-history]");
+    return !history || history.scrollHeight - history.clientHeight - history.scrollTop <= 32;
+  };
+  poll(document.querySelector(".bl-messaging") ? 15000 : 30000, async signal => {
+    if (!regions.some(canRefresh)) return;
+    const response = await fetch(refreshUrl, {signal, credentials: "same-origin", cache: "no-store", redirect: "error"});
+    if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return;
+    const updated = new DOMParser().parseFromString(await response.text(), "text/html");
+    regions.forEach(region => {
+      const next = updated.getElementById(region.id);
+      if (!next?.hasAttribute("data-bl-live") || region.innerHTML === next.innerHTML || !canRefresh(region)) return;
+      region.replaceChildren(...next.childNodes);
+      const history = region.querySelector("[data-bl-live-history]");
+      if (history) history.scrollTop = history.scrollHeight;
+    });
   });
 })();

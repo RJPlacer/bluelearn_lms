@@ -58,6 +58,19 @@ def browser_checks(php, mysql, port, user, chromium, screenshots):
         subprocess.run([php, "tests/c2_1_database.php"], cwd=ROOT, env=env, check=True)
         sql("INSERT INTO announcements(title,content,author_teacher_id) SELECT 'School update','A synthetic example for the design test.',id FROM users WHERE username='other';", db)
         sql("INSERT INTO announcements(title,content,author_teacher_id) SELECT 'Welcome to class','Our first lesson is now available.',id FROM users WHERE username='teacher';", db)
+        sql("".join(
+            f"INSERT INTO announcements(title,content,author_teacher_id) SELECT 'Notice {i}','Fixture notice.',id FROM users WHERE username='teacher';"
+            for i in range(1, 11)
+        ), db)
+        sql("".join(
+            f"INSERT INTO courses(teacher_id,course_name,course_description,course_code) SELECT id,'Roster {i:02}','Fixture course','R{i:05}' FROM users WHERE username='teacher';"
+            for i in range(1, 27)
+        ) + """
+            INSERT INTO enrolled_course(user_id, teacher_id, course_id, course_name, course_desc, final_grade)
+            SELECT u.id, c.teacher_id, c.id, c.course_name, 'Fixture course', 0
+            FROM courses c JOIN users u ON u.username = 'student'
+            WHERE c.course_code BETWEEN 'R00001' AND 'R00026' AND c.course_name LIKE 'Roster %';
+        """, db)
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0)); web_port = sock.getsockname()[1]
         origin = f"http://127.0.0.1:{web_port}"
@@ -102,16 +115,33 @@ def browser_checks(php, mysql, port, user, chromium, screenshots):
                                     page.screenshot(path=str(screenshots/f"{route.split('?')[0][:-4]}-{width}.png"),full_page=True)
                             if width==390:
                                 page.goto(base+"view_students.php")
-                                assert page.locator("[data-bl-directory-row]").count()>0
+                                directory = page.locator("[data-bl-directory-row]")
+                                assert directory.count()==25
+                                page.get_by_role("navigation",name="Student directory pages").get_by_role("link",name="Next").click()
+                                assert directory.count()==2
                                 page.locator("#student-search").fill("no-match-123")
-                                assert page.locator("[data-bl-directory-row]:visible").count()==0
-                                page.locator("#student-search").fill("student")
-                                assert page.locator("[data-bl-directory-row]:visible").count()>0
+                                page.get_by_role("button",name="Search",exact=True).click()
+                                assert directory.count()==0
+                                page.locator("#student-search").fill("Roster 26")
+                                page.get_by_role("button",name="Search",exact=True).click()
+                                assert directory.count()==1 and "Roster 26" in directory.inner_text()
+                                page.get_by_role("link",name="Clear search").click()
+                                assert directory.count()==25
                                 page.goto(base+"announcements.php")
+                                announcements = page.locator(".bl-teacher-announcement")
+                                assert announcements.count()==10
+                                page.get_by_role("navigation",name="Announcement pages").get_by_role("link",name="Next").click()
+                                assert announcements.count()==2
                                 assert page.locator("article").filter(has_text="School update").locator("details").count()==0
+                                previous_card=announcements.filter(has_text="Welcome to class")
+                                previous_card.locator("summary").click()
+                                previous_card.locator('input[name=title]').fill("Updated older announcement")
+                                previous_card.get_by_role("button",name="Save changes").click()
+                                assert "page=2" in page.url and announcements.filter(has_text="Updated older announcement").count()==1
                                 page.locator("#new-title").fill("Test announcement")
                                 page.locator("#new-content").fill("Temporary synthetic note.")
                                 page.locator("#addAnnouncementBtn").click()
+                                assert "page=2" not in page.url
                                 card=page.locator("article").filter(has_text="Test announcement")
                                 card.locator("summary").click()
                                 card.locator('input[name=title]').fill("Edited announcement")

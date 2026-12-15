@@ -11,7 +11,10 @@ if($method!=='GET' && !($chat && $method==='POST')) {header('Allow: '.($chat?'GE
 $user_id=(int)$me['id']; $peer=null; $messages=[]; $older=false; $before=null; $through=0;
 $q=bl_inbox_search($_GET['q']??'');$page=bl_inbox_page($_GET['page']??1);
 $tracking=bl_inbox_tracking($conn);
-$notice=$_SESSION['bl_inbox_notice']??'';unset($_SESSION['bl_inbox_notice']);
+$liveRequest=$method==='GET' && ($_GET['bl_live']??null)==='1';
+header('Cache-Control: private, no-store');
+$notice=$liveRequest?'':($_SESSION['bl_inbox_notice']??'');
+if(!$liveRequest)unset($_SESSION['bl_inbox_notice']);
 if($chat){
     if(!isset($_GET['chosen_id'])){if($method==='POST')bl_course_abort(400,'Conversation required.');bl_auth_redirect(bl_msg_page($role));}
     $chosen_id=bl_course_id($_GET['chosen_id']);$peer=bl_msg_peer($conn,$me,$chosen_id);

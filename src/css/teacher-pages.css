@@ -5,11 +5,11 @@
 .bl-teacher-page .bl-teacher-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-bottom: .9rem; }
 .bl-teacher-page .bl-teacher-section-head :is(h2,h3) { margin: 0 0 .25rem; }
 .bl-teacher-page .bl-teacher-section-head p { margin: 0; font-size: .88rem; }
-.bl-teacher-page .bl-teacher-search { margin: 0; flex: 0 1 17rem; }
+.bl-teacher-page .bl-teacher-search { display:flex; flex-wrap:wrap; align-items:end; gap:.65rem; margin:0 0 1rem; }
+.bl-teacher-page .bl-teacher-search .bl-field { flex:0 1 20rem; min-width:0; margin:0; }
 .bl-teacher-page .bl-teacher-directory-head,.bl-teacher-page .bl-teacher-directory-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr) minmax(7rem,auto); gap: 1rem; align-items: center; }
 .bl-teacher-page .bl-teacher-directory-head { padding: .65rem .75rem; background: #f1f5f9; font-size: .83rem; font-weight: 650; color: var(--bl-v-muted); border-radius: 5px; }
 .bl-teacher-page .bl-teacher-directory-row { padding: .8rem .75rem; border-bottom: 1px solid var(--bl-v-line); overflow-wrap: anywhere; }
-.bl-teacher-page .bl-teacher-directory-row[hidden] { display:none; }
 .bl-teacher-page .bl-teacher-directory-row .bl-button { justify-self: start; }
 .bl-teacher-page .bl-teacher-student { display: flex; gap: .6rem; align-items: center; min-width: 0; }
 .bl-teacher-page .bl-teacher-student strong { min-width: 0; }
@@ -57,7 +57,7 @@
  .bl-teacher-page .bl-teacher-directory-row { grid-template-columns:minmax(0,1fr); gap:.5rem; padding:.9rem 0; }
  .bl-teacher-page .bl-teacher-directory-row .bl-button { justify-self:stretch; }
  .bl-teacher-page .bl-teacher-mobile-label { display:block; color:var(--bl-v-muted); font-size:.78rem; font-weight:650; }
- .bl-teacher-page .bl-teacher-search { flex-basis:100%; }
+ .bl-teacher-page .bl-teacher-search .bl-field { flex-basis:100%; }
  .bl-teacher-page .bl-teacher-field-grid,.bl-teacher-page .bl-teacher-criteria { grid-template-columns:minmax(0,1fr); }
  .bl-teacher-page .bl-teacher-form-actions .bl-button,.bl-teacher-page .bl-teacher-announce-layout form>.bl-button { width:100%; }
 }

@@ -1,19 +1,5 @@
 "use strict";
 (() => {
-    const search = document.querySelector("[data-bl-directory-search]");
-    if (search) {
-        const rows = Array.from(document.querySelectorAll("[data-bl-directory-row]"));
-        const count = document.getElementById("student-count");
-        search.addEventListener("input", () => {
-            const query = search.value.trim().toLocaleLowerCase();
-            let visible = 0;
-            rows.forEach(row => {
-                row.hidden = !row.textContent.toLocaleLowerCase().includes(query);
-                if (!row.hidden) visible++;
-            });
-            count.textContent = visible + (visible === 1 ? " enrollment" : " enrollments");
-        });
-    }
     const form = document.getElementById("teacher-password-form");
     if (form) {
         const password = form.elements.new_password;
@@ -27,18 +13,33 @@
     }
 })();
 
+document.querySelectorAll("[data-bl-select-rows]").forEach(form => {
+    const bulk = form.querySelector("[data-bl-bulk-action]");
+    const syncSelection = () => {
+        bulk.disabled = !form.querySelector('input[name="ids[]"]:checked');
+    };
+    form.addEventListener("change", syncSelection);
+    window.addEventListener("pageshow", syncSelection);
+    syncSelection();
+});
+
 (() => {
     const add = document.getElementById("add_task");
     const update = document.getElementById("update_task");
     if (!add || !update) return;
+    const editor = document.getElementById("task-editor");
     const title = document.getElementById("task-editor-title");
     const cancel = document.getElementById("cancel-task-edit");
     const setMode = editing => {
-        add.hidden = editing; update.hidden = !editing; cancel.hidden = !editing;
-        title.textContent = editing ? "Update task" : "Add task";
+        add.hidden = editing;
+        update.hidden = !editing;
+        title.textContent = editing ? "Update task" : "New task";
     };
-    cancel.addEventListener("click", () => setMode(false));
-    document.getElementById("new-task-link").addEventListener("click", () => setMode(false));
+    cancel.addEventListener("click", () => {
+        setMode(false);
+        editor.open = false;
+        editor.querySelector("summary").focus();
+    });
     document.querySelectorAll(".update-btn").forEach(button => {
         button.addEventListener("click", () => {
             update.elements.task_id.value = button.dataset.id;
@@ -48,7 +49,9 @@
             update.elements.overall_score.value = button.dataset.overall;
             update.elements.task_file.value = "";
             setMode(true);
-            document.getElementById("task-editor").scrollIntoView({block:"start"});
+            button.closest("details").open = false;
+            editor.open = true;
+            editor.scrollIntoView({block:"start"});
             update.elements.task_name.focus({preventScroll:true});
         });
     });
