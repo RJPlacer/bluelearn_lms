@@ -36,9 +36,13 @@ def main():
                             "`receiver_id_fk` (`receiver_id`)")
     if before == full or "read_at" in before:
         raise RuntimeError("The historical baseline needs to be updated with the consolidated schema.")
-    migrations = sorted((config/"migrations").glob("00[1-9]_*.sql")) + sorted((config/"migrations").glob("010_*.sql"))
-    if len(migrations) != 10:
-        raise RuntimeError("Expected migrations 001 through 010.")
+    migrations = sorted((config/"migrations").glob("00[1-9]_*.sql")) + sorted((config/"migrations").glob("01[0-2]_*.sql"))
+    if len(migrations) != 12:
+        raise RuntimeError("Expected migrations 001 through 012.")
+
+    def migrate(database):
+        for path in migrations:
+            mysql(path.read_text(encoding="utf-8"), database)
 
     run = "bluelearn_ci_" + uuid.uuid4().hex
     fresh = run + "_fresh"
@@ -51,8 +55,7 @@ def main():
         mysql(full, fresh)
         mysql(before, upgraded)
         mysql("INSERT INTO announcements(title,content) VALUES ('Migration fixture','Preserve this record')", upgraded)
-        for path in migrations:
-            mysql(path.read_text(encoding="utf-8"), upgraded)
+        migrate(upgraded)
         retained = mysql("SELECT COUNT(*) FROM announcements WHERE title='Migration fixture' AND author_teacher_id IS NULL", upgraded)
         if retained.strip() != b"1":
             raise RuntimeError("The upgrade changed the announcement fixture.")
@@ -74,7 +77,33 @@ def main():
         for label, query in comparisons:
             if mysql(query, fresh) != mysql(query, upgraded):
                 raise RuntimeError(f"Fresh and upgraded {label} differ.")
-        print("PASS: MariaDB fresh schema and migrations 001–010 agree. Upgrade preserved the fixture.")
+        # Replay against the fresh install with a registration hash already in use.
+        verification_hash = "a" * 64
+        mysql(
+            "INSERT INTO users (username,email,password,role,fname,mname,lname,number,age,gender,verification_code) "
+            f"VALUES ('migration_fixture','fixture@example.test','fixture','student','Test','','User','1234',18,'N/A','{verification_hash}')",
+            fresh,
+        )
+        migrate(fresh)
+        retained_hash = mysql("SELECT verification_code FROM users WHERE username='migration_fixture'", fresh)
+        if retained_hash.strip() != verification_hash.encode("ascii"):
+            raise RuntimeError("Replaying the migrations changed the verification hash.")
+
+        # Recreate a partially applied state while leaving related columns present.
+        mysql("""
+            ALTER TABLE announcements DROP FOREIGN KEY fk_announcements_author, DROP INDEX idx_announcements_author;
+            ALTER TABLE admin_account DROP COLUMN last_failed;
+            ALTER TABLE messages DROP INDEX idx_bl_messages_unread;
+            ALTER TABLE courses DROP COLUMN learning_outcomes;
+            ALTER TABLE tasks DROP INDEX bl_task_publication;
+            DROP TABLE course_content_revisions;
+        """, fresh)
+        migrate(fresh)
+        for label, query in comparisons:
+            if mysql(query, fresh) != mysql(query, upgraded):
+                raise RuntimeError(f"Replaying migrations after a partial import left different {label}.")
+        print("PASS: Fresh import, legacy upgrade, full replay and partial import recovery agree.")
+        print("PASS: Existing announcement and registration hash were preserved.")
     finally:
         for database in reversed(created):
             mysql(f"DROP DATABASE `{database}`")

@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__).'/app/Support/Http.php';
 require_once __DIR__ . '/message_security.php';
+require_once dirname(__DIR__).'/app/Learning/PortalNotices.php';
 function bl_announce_escape($value): string { return bl_http_escape($value); }
 function bl_announce_text($value, int $max): ?string {
     if (!is_string($value) || !preg_match('//u', $value) || str_contains($value, "\0")) return null;
@@ -35,8 +36,20 @@ function bl_announce_mutate(mysqli $conn,int $teacher,int $page = 1): void {
     bl_announce_rate();
     try {
         if($action==='create'){
+            $conn->begin_transaction();
+            if (!bl_notice_claim_save($conn,$teacher,'announcement_create',$_POST['request_key']??null)) {
+                $conn->commit();
+                bl_announce_notice('Announcement already posted.',$returnPage);
+            }
             $st=$conn->prepare('INSERT INTO announcements (title,content,author_teacher_id) VALUES (?,?,?)');
-            $st->bind_param('ssi',$title,$content,$teacher); $st->execute(); $st->close();
+            $st->bind_param('ssi',$title,$content,$teacher); $st->execute(); $id=(int)$st->insert_id; $st->close();
+            // Announcements are school-wide in the existing announcement board.
+            $conn->execute_query(
+                "INSERT INTO portal_notices (recipient_id,kind,item_id,event_key)
+                 SELECT id,'announcement',?,? FROM users WHERE role IN ('student','teacher') AND id<>?
+                 ON DUPLICATE KEY UPDATE id=portal_notices.id", [$id,'announcement:'.$id,$teacher]
+            );
+            $conn->commit();
         } else {
             // Lock the row and check ownership in the same transaction as the change.
             $conn->begin_transaction();

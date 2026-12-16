@@ -2,7 +2,7 @@
 import argparse, json, sqlite3, subprocess
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--php',default='php');a=p.parse_args();root=Path(__file__).resolve().parents[1]
-for f in ['src/app/Learning/Feedback.php','src/app/Learning/FeedbackController.php','src/app/Views/AssignmentFeedback.php','src/pages/student_feedback.php','src/pages/teacher_feedback.php']:
+for f in ['src/app/Learning/Feedback.php','src/app/Learning/SubmissionReview.php','src/app/Views/MyGrades.php','src/pages/student_feedback.php','src/pages/teacher_feedback.php']:
     subprocess.run([a.php,'-l',str(root/f)],check=True)
 helper=str(root/'src/app/Learning/Feedback.php')
 code="require $argv[1]; echo json_encode([bl_feedback_sql('teacher',false),bl_feedback_sql('student',false),bl_feedback_sql('teacher',true),bl_feedback_sql('student',true)]);"

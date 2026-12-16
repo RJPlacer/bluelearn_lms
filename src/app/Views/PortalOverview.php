@@ -5,18 +5,17 @@ $teacher=$portalRole==='teacher';
 $e=static fn($v): string => htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 $home=$teacher?'teacher_home.php':'home.php';
 $links=$teacher?[
- ['teacher_home.php','Overview'],['teacher_courses.php','Courses'],['teacher_content.php','Content management'],['teacher_quizzes.php','Quizzes'],['teacher_calendar.php','Academic calendar'],['teacher_resources.php','Learning resources'],['teacher_modules.php','Learning paths'],['teacher_notifications.php','Notifications'],['teacher_feedback.php','Assignment feedback'],['view_students.php','Students'],['teacher_grade_courses.php','Grades'],['grading_criteria.php','Grading criteria'],['teacher_message.php','Messages'],['announcements.php','Announcements'],['edit_customer_page.php','Course list preferences']
-]:[['home.php','Overview'],['student_enrolled_courses.php','My courses'],['student_planner.php','Learning planner'],['student_calendar.php','Academic calendar'],['student_resources.php','Learning resources'],['student_modules.php','Learning paths'],['student_notifications.php','Notifications'],['student_progress.php','Learning progress'],['student_quizzes.php','Quizzes'],['student_feedback.php','Assignment feedback'],['student_view_score.php','My grades'],['message.php','Messages']];
+ ['teacher_home.php','Overview'],['teacher_courses.php','Courses'],['teacher_quizzes.php','Quizzes'],['teacher_calendar.php','Academic calendar'],['teacher_resources.php','Learning resources'],['teacher_modules.php','Learning paths'],['teacher_notifications.php','Notifications'],['review_submissions.php','Review submissions'],['view_students.php','Students'],['teacher_grade_courses.php','Gradebook'],['teacher_message.php','Messages'],['announcements.php','Announcements'],['edit_customer_page.php','Course list preferences']
+]:[['home.php','Overview'],['student_enrolled_courses.php','My courses'],['student_planner.php','Learning planner'],['student_calendar.php','Academic calendar'],['student_resources.php','Learning resources'],['student_modules.php','Learning paths'],['student_notifications.php','Notifications'],['student_progress.php','Learning progress'],['student_quizzes.php','Quizzes'],['student_view_score.php','My grades'],['message.php','Messages']];
 $current=$portalDirectory?'student_enrolled_courses.php':$home;
 $title=$portalDirectory?'My courses':($teacher?'Teacher dashboard':'Student dashboard');
 $tasks=[
     ['teacher_courses.php','Courses','Create and manage courses, lessons and tasks.'],
     ['view_students.php','Students','View students enrolled in your courses.'],
-    ['teacher_grade_courses.php','Grades','Review submissions and record grades.'],
-    ['grading_criteria.php','Grading criteria','Manage course assessment criteria.'],
+    ['review_submissions.php','Review submissions','Grade submitted work across your courses.'],
+    ['teacher_grade_courses.php','Gradebook','View course results and save final grades.'],
     ['teacher_message.php','Messages','Communicate with your students.'],
     ['announcements.php','Announcements','Manage school announcements.'],
-    ['edit_customer_page.php','Course list preferences','Adjust your course list display.'],
 ];
 ?>
 <!doctype html>

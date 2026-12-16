@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__).'/app/Support/Frontend.php';
+require_once dirname(__DIR__).'/app/Support/BirthDate.php';
 // A1.2a: shared authentication helpers; no output before headers.
 function bl_auth_session(): void {
     if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -33,13 +34,14 @@ function bl_session_guard(mysqli $conn, ?string $required = null): array {
     static $checked = [];
     $key = $role . ':' . $id;
     if (isset($checked[$key])) { return $checked[$key]; }
-    $stmt = $conn->prepare('SELECT id, username, email, password, role, is_verified, is_blocked, created_at, fname, mname, lname, number, age, gender, birth_date FROM users WHERE id = ? AND role = ?');
+    $stmt = $conn->prepare('SELECT id, username, email, password, role, is_verified, is_blocked, created_at, fname, mname, lname, number, gender, birth_date FROM users WHERE id = ? AND role = ?');
     $stmt->bind_param('is', $id, $role); $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc(); $stmt->close();
     if (!$row || !(int)$row['is_verified'] || (int)$row['is_blocked'] || !hash_equals($_SESSION['bl_password_fingerprint'], hash('sha256', $row['password']))) {
         bl_session_clear(); http_response_code(403); exit('Session no longer valid. Please sign in again.');
     }
     unset($row['password']);
+    $row['age'] = bl_age_from_birth_date($row['birth_date']);
     if ($role === 'teacher') { $_SESSION['teacher_username'] = $row['username']; }
     else { $_SESSION['username'] = $row['username']; }
     return $checked[$key] = $row;

@@ -46,6 +46,7 @@ bl_teacher_page_start('view_students.php',$me['username'],'Students','View stude
                 <article class="bl-teacher-directory-row" data-bl-directory-row>
                     <div class="bl-teacher-student"><span class="bl-teacher-initial" aria-hidden="true"><?= bl_backend_e((preg_match('/^./u',$entry['username'],$initial) ? $initial[0] : '?')) ?></span><strong><?= bl_backend_e($entry['username']) ?></strong></div>
                     <div><span class="bl-teacher-mobile-label">Course</span><?= bl_backend_e($entry['course_name']) ?></div>
+                    <a class="bl-button bl-button-secondary" href="review_submissions.php?status=all&amp;student_id=<?= (int)$entry['id'] ?>&amp;course_id=<?= (int)$entry['course_id'] ?>">View submissions</a>
                     <a class="bl-button bl-button-secondary" href="grading_system.php?chosen_id=<?= (int)$entry['id'] ?>&amp;chosen_course=<?= (int)$entry['course_id'] ?>">View grades</a>
                 </article>
             <?php endforeach; ?>

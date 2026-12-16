@@ -1,0 +1,92 @@
+.bl-student-tasks .bl-task-progress p,
+.bl-student-tasks .bl-course-text:last-child,
+.bl-student-tasks .bl-course-lesson p:last-child {
+    margin-bottom: 0;
+}
+
+.bl-student-tasks .bl-task-progress progress {
+    display: block;
+    width: 100%;
+    height: .85rem;
+    margin-top: .65rem;
+    accent-color: var(--bl-action);
+}
+
+.bl-student-tasks .bl-course-text {
+    white-space: pre-wrap;
+}
+
+.bl-student-tasks .bl-course-date {
+    font-size: .875rem;
+}
+
+.bl-student-tasks .bl-course-lesson {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.bl-student-tasks .bl-course-lesson .bl-button {
+    margin-top: auto;
+}
+
+.bl-student-tasks .bl-course-task-list {
+    display: grid;
+    gap: .8rem;
+}
+
+.bl-student-tasks .bl-task-title {
+    align-items: baseline;
+    gap: .45rem 1rem;
+}
+
+.bl-student-tasks .bl-task-open {
+    color: var(--bl-action);
+    background: #edf5fb;
+}
+
+.bl-student-tasks .bl-task-downloads {
+    margin-top: .85rem;
+}
+
+.bl-student-tasks .bl-task-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: .65rem;
+    border-top: 1px solid var(--bl-border);
+    margin-top: 1rem;
+    padding-top: 1rem;
+}
+
+.bl-student-tasks .bl-task-submit .bl-field {
+    flex: 1 1 16rem;
+    max-width: 26rem;
+    margin: 0;
+}
+
+.bl-student-tasks .bl-task-submit button {
+    margin-top: 1.7rem;
+}
+
+.bl-student-tasks .bl-task-submit ::file-selector-button {
+    font: inherit;
+    color: var(--bl-action);
+    background: #edf5fb;
+    border: 0;
+    border-radius: .25rem;
+    margin-inline-end: .55rem;
+    padding: .2rem .45rem;
+    cursor: pointer;
+}
+
+@media (max-width: 36rem) {
+    .bl-student-tasks .bl-task-submit {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bl-student-tasks .bl-task-submit button {
+        margin-top: 0;
+    }
+}

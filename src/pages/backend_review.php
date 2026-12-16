@@ -17,7 +17,7 @@ function bl_review_image($raw): string {
 function bl_review_student_scores(mysqli $conn,int $student): mysqli_result {
     // The task's legacy global grade is NOT a student grade. Read only this student's submissions.
     // Ambiguous duplicate submissions are surfaced rather than silently choosing a score.
-    $sql="SELECT t.task_name,t.total_score,c.course_name,CONCAT(u.fname,' ',u.lname) AS teacher_name,
+    $sql="SELECT t.id AS task_id,c.id AS course_id,t.task_name,t.total_score,c.course_name,CONCAT(u.fname,' ',u.lname) AS teacher_name,
                  COALESCE(s.submissions,0) AS submissions,s.earned
           FROM tasks t JOIN courses c ON c.id=t.course_id JOIN users u ON u.id=c.teacher_id
           LEFT JOIN (SELECT task_id,COUNT(*) AS submissions,MAX(grade) AS earned FROM task_submissions WHERE user_id=? GROUP BY task_id) s ON s.task_id=t.id

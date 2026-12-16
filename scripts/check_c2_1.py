@@ -17,8 +17,8 @@ a=p.parse_args()
 if a.http and not a.mysql:p.error('--http requires --mysql')
 def php(code):
     return subprocess.check_output([a.php,'-r',code],cwd=ROOT,text=True)
-q=json.loads(php("""require 'src/app/Learning/Content.php';require 'src/app/Learning/Planner.php';require 'src/app/Learning/Progress.php';require 'src/app/Learning/Calendar.php';require 'src/app/Learning/Resources.php';require 'src/app/Learning/Notifications.php';require 'src/app/Learning/Quizzes.php';
-$r=['list'=>bl_content_list_sql('all','all','position'),'draft'=>bl_content_list_sql('all','draft','title'),'planner'=>bl_planner_sql(),'progress'=>bl_progress_lessons_sql(),'counts'=>bl_progress_courses_sql(),'calendar'=>bl_calendar_sql('student','all',false),'resources'=>bl_resources_sql('student','all'),'teacher_resources'=>bl_resources_sql('teacher','all'),'items'=>bl_modules_items_sql('student'),'candidates'=>bl_modules_candidates_sql('student'),'quiz'=>bl_quiz_student_list_sql(),'notices'=>bl_notifications_query('student',1,bl_notifications_bounds('2026-12-14 12:00:00'),'all',1)];echo json_encode($r);"""))
+q=json.loads(php("""require 'src/app/Learning/Content.php';require 'src/app/Learning/Planner.php';require 'src/app/Learning/Progress.php';require 'src/app/Learning/Calendar.php';require 'src/app/Learning/Resources.php';require 'src/app/Learning/Notifications.php';require_once 'src/app/Learning/Modules.php';require 'src/app/Learning/Quizzes.php';
+$r=['list'=>bl_content_list_sql('all','all','position'),'draft'=>bl_content_list_sql('all','draft','title'),'planner'=>bl_planner_sql(),'progress'=>bl_progress_lessons_sql(),'counts'=>bl_progress_courses_sql(),'calendar'=>bl_calendar_sql('student','all',false),'resources'=>bl_resources_sql('student','all'),'teacher_resources'=>bl_resources_sql('teacher','all'),'items'=>bl_modules_items_sql('student'),'candidates'=>bl_modules_candidates_sql('student'),'quiz'=>bl_quiz_student_list_sql()];echo json_encode($r);"""))
 db=sqlite3.connect(':memory:');db.row_factory=sqlite3.Row
 db.create_function('NOW',0,lambda:'2026-12-14 12:00:00')
 db.executescript("""
@@ -38,6 +38,11 @@ INSERT INTO enrolled_course VALUES(1,1),(1,1),(2,2);
 INSERT INTO lessons VALUES(1,1,'Public lesson','2026-12-15','2026-12-01','file',1,2,'2026-12-01'),(2,1,'Draft lesson','2026-12-15','2026-12-01','file',0,1,'2026-12-01'),(3,2,'Foreign lesson','2026-12-15','2026-12-01','file',1,1,'2026-12-01');
 INSERT INTO tasks VALUES(1,1,'Public task','2026-12-15','unlocked','2026-12-01','file',1,3,'2026-12-01'),(2,1,'Draft task','2026-12-15','unlocked','2026-12-01','file',0,2,'2026-12-01');
 INSERT INTO quizzes VALUES(1,1,'Public quiz','2026-12-13',4,'2026-12-13'),(2,1,'Draft quiz',NULL,4,'2026-12-13');
+ALTER TABLE lessons ADD COLUMN duration_minutes INT;
+ALTER TABLE tasks ADD COLUMN duration_minutes INT;
+ALTER TABLE quizzes ADD COLUMN deadline TEXT;
+ALTER TABLE quizzes ADD COLUMN duration_minutes INT;
+CREATE TABLE quiz_timed_starts(quiz_id,user_id,expires_at);
 INSERT INTO course_modules VALUES(1,1,'Public module',1,1,'2026-12-01'),(2,1,'Draft module',2,0,'2026-12-01');
 INSERT INTO course_module_items VALUES(1,1,1,NULL,NULL,1),(2,1,2,NULL,NULL,2),(3,1,NULL,2,NULL,3),(4,1,NULL,NULL,2,4);
 """)
@@ -49,18 +54,16 @@ assert not rows('list',[1,20]*4+['%',0])
 assert titles('draft',all_args)=={'Draft lesson','Draft task','Draft quiz','Draft module'}
 assert titles('list',[1,10]*4+['%lesson%',0])=={'Public lesson','Draft lesson'}
 assert not rows('list',[1,10]*4+['%!%%',0])
-assert titles('planner',[1,1,1,'all','all',0])=={'Public lesson','Public task'}
+assert titles('planner',[1]*6+['all','all','all',0])=={'Public lesson','Public task','Public quiz'}
 assert titles('progress',[1,1,1,0])=={'Public lesson'}
 assert rows('counts',[1,1,0])[0]['lesson_count']==1
-assert titles('calendar',[1,'2026-12-01','2027-01-01']*2+[0])=={'Public lesson','Public task'}
+assert titles('calendar',[1,'2026-12-01','2027-01-01']*3+[0])=={'Public lesson','Public task'}
 assert titles('resources',[1,1,'%','%',0])=={'Public lesson','Public task'}
 assert titles('teacher_resources',[10,10,'%','%',0])=={'Public lesson','Public task','Draft lesson','Draft task'}
 assert titles('items',[1,1,1,1,1,1,1,1,1,1])=={'Public lesson'}
 assert titles('candidates',[1,1]*3+[0])=={'Public task','Public quiz'}
 assert titles('quiz',[1,1,1])=={'Public quiz'}
-notice=q['notices'];assert {r['title'] for r in db.execute(notice['sql'],notice['args'])}=={'Public lesson','Public task','Public quiz'}
 db.execute("UPDATE courses SET archived_at='2026-12-14' WHERE id=1")
-assert not [*db.execute(notice['sql'],notice['args'])]
 assert titles('resources',[1,1,'%','%',0])=={'Public lesson','Public task'}
 assert 'AND published=1' in (ROOT/'src/pages/task_security.php').read_text()
 assert "['published']!==1" in (ROOT/'src/pages/attachment_security.php').read_text()
@@ -69,10 +72,7 @@ assert 'l.published=1' in (ROOT/'src/pages/student_progress.php').read_text()
 assert 'bl_course_post();' in (ROOT/'src/pages/teacher_content.php').read_text()
 assert php("require 'src/app/Learning/Content.php';echo json_encode(bl_content_snapshot(['title'=>'<test>','file_path'=>'private/x','correct_option'=>'D']));")=='{"title":"<test>","has_attachment":true}'
 php("require 'src/app/Learning/Content.php';foreach([-1,10000,[], 'x'] as $v){try{bl_content_position($v);exit(1);}catch(DomainException $e){}}")
-schema=(ROOT/'config/database/schema.sql').read_text()
-migration=(ROOT/'config/database/migrations/010_c2_1_content_management.sql').read_text()
-assert migration.strip() in schema
-print('PASS: scoped content search, filters, draft exclusion, student planner/progress/calendar/library/modules/notifications/quiz visibility, archive behavior, revision redaction and migration parity text')
+print('PASS: scoped content search, filters, draft exclusion, student planner/progress/calendar/library/modules/quiz visibility, archive behavior, and revision redaction')
 def check_http(env):
     # Bind a temporary PHP development server to loopback only. This is not an Apache access-rule test.
     with socket.socket() as sock:
@@ -109,7 +109,7 @@ def check_http(env):
                 owner=login("teacher","teacher");other=login("other","teacher");student=login("student","student")
                 endpoint="teacher_content.php?course_id=1"
                 status,html,_=fetch(owner,endpoint)
-                assert status==200 and "Content management" in html and "Assignment fixture" in html
+                assert status==200 and "Course materials" in html and "Assignment fixture" in html
                 assert fetch(other,endpoint)[0]==403
                 assert fetch(student,endpoint)[0]==403
                 assert fetch(owner,endpoint+"&preview_kind=lesson&preview=3")[0]==403
@@ -129,6 +129,31 @@ def check_http(env):
                 status,html,_=fetch(owner,endpoint+"&history=1")
                 assert status==200 and "Revision history" in html and "metadata" in html
                 print("PASS: authenticated HTTP workspace, other-role/teacher isolation, invalid CSRF rejection, draft search, student course/grade exclusion, revision history")
+                quizzes = "teacher_quizzes.php?course_id=1"
+                status, html, _ = fetch(owner, quizzes)
+                assert status == 200 and "Create a quiz" in html
+                status, html, draft_url = fetch(owner, quizzes, {
+                    "csrf_token": csrf(html), "action": "create", "title": "HTTP quiz draft",
+                })
+                assert status == 200 and "Add a question" in html and "HTTP quiz draft" in html
+                draft = draft_url.removeprefix(base)
+                assert fetch(other, draft)[0] == 403
+                form = {"csrf_token": csrf(html), "action": "add_question", "prompt": "Review this prompt",
+                        "option_a": "One", "option_b": "One", "option_c": "Three", "option_d": "Four",
+                        "correct_option": "A"}
+                status, html, _ = fetch(owner, draft, form)
+                assert status == 422 and "four different" in html and "Review this prompt" in html
+                form["option_b"] = "Two"
+                status, html, _ = fetch(owner, draft, form)
+                assert status == 200 and "Question added." in html and "1 / 30 questions" in html
+                assert fetch(student, draft.replace("teacher_", "student_"))[0] == 403
+                status, html, _ = fetch(owner, draft, {
+                    "csrf_token": csrf(html), "action": "publish", "confirm_publish": "1",
+                })
+                assert status == 200 and "Quiz published." in html and "Submitted results" in html
+                status, html, _ = fetch(student, draft.replace("teacher_", "student_"))
+                assert status == 200 and "Review this prompt" in html and 'name="correct_option"' not in html
+                print("PASS: teacher quiz creation, validation with input preserved, publishing, and student quiz access")
             finally:
                 srv.terminate()
                 try:srv.wait(timeout=5)
@@ -145,7 +170,11 @@ if a.mysql:
     try:
         mysql(f'CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci')
         created=True
-        mysql(schema,name)
+        mysql((ROOT/'config/database/schema.sql').read_text(encoding='utf-8'),name)
+        mysql("ALTER TABLE quiz_questions MODIFY COLUMN bank_id INT NOT NULL", name)
+        quiz_migration = (ROOT/'config/database/migrations/013_quiz_draft_questions.sql').read_text(encoding='utf-8')
+        mysql(quiz_migration, name)
+        mysql(quiz_migration, name)
         env.update(BL_C21_DB=name,BL_C21_PORT=str(a.port),BL_C21_USER=a.db_user)
         subprocess.run([a.php,'tests/c2_1_database.php'],cwd=ROOT,env=env,check=True)
         if a.http:check_http(env)

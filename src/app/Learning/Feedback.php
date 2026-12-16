@@ -16,14 +16,3 @@ function bl_feedback_text($raw): string {
     if(!is_string($raw)||!preg_match('//u',$raw))throw new DomainException('Enter valid feedback.');
     $value=trim($raw);if($value===''||strlen($value)>4000||str_contains($value,"\0"))throw new DomainException('Feedback must be 1–4000 UTF-8 bytes.');return $value;
 }
-function bl_feedback_add(mysqli $conn,int $teacher,int $submission,int $course,string $text): void {
-    $conn->begin_transaction();
-    try {
-        // Serialize against course operations; recheck authorization under the lock.
-        bl_course_owner($conn,$course,$teacher,true);
-        $rows=bl_feedback_rows($conn,bl_feedback_sql('teacher',true),'ii',[$teacher,$submission]);
-        if(count($rows)!==1||(int)$rows[0]['course_id']!==$course||(int)$rows[0]['copies']!==1)throw new DomainException('Submission unavailable or ambiguous.');
-        $st=$conn->prepare('SELECT id FROM task_submissions WHERE id=? FOR UPDATE');$st->bind_param('i',$submission);$st->execute();$found=$st->get_result()->fetch_assoc();$st->close();if(!$found)throw new DomainException('Submission unavailable.');
-        $st=$conn->prepare('INSERT INTO assignment_feedback (submission_id,teacher_id,feedback_text) VALUES (?,?,?)');$st->bind_param('iis',$submission,$teacher,$text);$st->execute();$st->close();$conn->commit();
-    } catch(Throwable $e){$conn->rollback();throw $e;}
-}

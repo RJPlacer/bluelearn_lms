@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__).'/app/Learning/ActivityTiming.php';
 require_once dirname(__DIR__).'/app/Support/Http.php';
 require_once __DIR__ . '/auth_security.php';
 require_once __DIR__ . '/private_attachment_storage.php';
@@ -37,10 +38,19 @@ function bl_course_text(string $key,int $max): string {
     return $s;
 }
 function bl_lesson_deadline(string $key): ?string {
-    $s=bl_auth_post($key); if ($s==='') { return null; }
-    $d=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$s);
-    if (!$d || $d->format('Y-m-d\TH:i')!==$s) { bl_course_abort(422,'Invalid lesson deadline.'); }
-    return $d->format('Y-m-d H:i:s');
+    try {
+        return bl_activity_deadline($_POST[$key]??'');
+    } catch (DomainException $error) {
+        bl_course_abort(422,$error->getMessage());
+    }
+}
+
+function bl_course_duration(): ?int {
+    try {
+        return bl_activity_minutes($_POST['duration_minutes']??'');
+    } catch (DomainException $error) {
+        bl_course_abort(422,$error->getMessage());
+    }
 }
 function bl_lesson_file(): ?string {
     return bl_private_upload('lesson_file','lesson_uploads',false);

@@ -14,8 +14,8 @@ from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 PAGES={
  "public":["index.php","about.php","contact_us.php","teacher_login.php","login.php","admin_login.php","registration.php","teacher_registration.php","forgot_password.php","verify_email.php"],
- "teacher":["teacher_home.php","teacher_courses.php","teacher_content.php?course_id=1","teacher_calendar.php","teacher_resources.php","teacher_modules.php?course_id=1","teacher_quizzes.php?course_id=1","teacher_notifications.php","teacher_feedback.php","teacher_message.php","teacher_grade_courses.php","view_students.php","announcements.php","teacher_account_settings.php","create_new_password.php","edit_customer_page.php","manage_tasks.php?course_id=1"],
- "student":["home.php","student_enrolled_courses.php","student_planner.php","student_progress.php?course_id=1","student_calendar.php","student_resources.php","student_modules.php?course_id=1","student_quizzes.php?course_id=1","student_notifications.php","student_feedback.php","student_view_score.php","message.php","account_settings.php","create_new_stud_pass.php","student_tasks.php?course_id=1"],
+ "teacher":["teacher_home.php","teacher_courses.php","teacher_content.php?course_id=1","teacher_calendar.php","teacher_resources.php","teacher_modules.php?course_id=1","teacher_quizzes.php?course_id=1","teacher_notifications.php","review_submissions.php","teacher_message.php","teacher_grade_courses.php","view_students.php","announcements.php","teacher_account_settings.php","create_new_password.php","teacher_courses.php?preferences=1","teacher_content.php?course_id=1&editors=1"],
+ "student":["home.php","student_enrolled_courses.php","student_planner.php","student_progress.php?course_id=1","student_calendar.php","student_resources.php","student_modules.php?course_id=1","student_quizzes.php?course_id=1","student_notifications.php","student_view_score.php","message.php","account_settings.php","create_new_stud_pass.php","student_tasks.php?course_id=1"],
  "admin":["admin_dashboard.php","admin_branding.php","admin_reports.php"],
 }
 

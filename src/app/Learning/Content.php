@@ -1,8 +1,9 @@
 <?php
 // C2.1: teacher-owned content operations. No academic records are copied.
+require_once __DIR__.'/PortalNotices.php';
 function bl_content_types(): array {
     return ['lesson'=>['lessons','title','deadline'], 'task'=>['tasks','task_name','task_deadline'],
-            'quiz'=>['quizzes','title',null], 'module'=>['course_modules','title',null]];
+            'quiz'=>['quizzes','title','deadline'], 'module'=>['course_modules','title',null]];
 }
 function bl_content_rows(mysqli $db,string $sql,string $types='',array $args=[]): array {
     $st=$db->prepare($sql);try{if($types!=='')$st->bind_param($types,...$args);$st->execute();return $st->get_result()->fetch_all(MYSQLI_ASSOC);}finally{$st->close();}
@@ -38,16 +39,19 @@ function bl_content_item(mysqli $db,int $course,string $kind,int $id,bool $lock=
 }
 function bl_content_snapshot(array $row): array {
     // Keep metadata and authored text, not filesystem locations, answers, enrollment or student data.
-    $keys=['course_name','course_description','objectives','learning_outcomes','title','task_name','description','deadline','task_deadline','published','published_at','archived_at','status','content_position','position','total_score','updated_at'];
+    $keys=['course_name','course_description','objectives','learning_outcomes','title','task_name','description','deadline','task_deadline','duration_minutes','published','published_at','archived_at','content_position','position','total_score','updated_at'];
     return array_intersect_key($row,array_flip($keys))+ (array_key_exists('file_path',$row)?['has_attachment'=>!empty($row['file_path'])]:[]);
 }
-function bl_content_revision(mysqli $db,int $course,int $actor,string $kind,int $item,string $action,?array $row=null): void {
+function bl_content_revision(mysqli $db,int $course,int $actor,string $kind,int $item,string $action,?array $row=null): int {
     $row??=$kind==='course'?bl_content_course($db,$course,$actor):bl_content_item($db,$course,$kind,$item);
     $data=bl_content_snapshot($row);
+    if ($kind==='lesson') {
+        $data['linked_task_id'] = $db->execute_query('SELECT task_id FROM lesson_task_links WHERE lesson_id=?',[$item])->fetch_row()[0] ?? null;
+    }
     if($kind==='quiz')$data['questions']=bl_content_rows($db,'SELECT prompt,option_a,option_b,option_c,option_d FROM quiz_questions WHERE quiz_id=? ORDER BY id LIMIT 31','i',[$item]);
     if($kind==='module')$data['activities']=bl_content_rows($db,'SELECT lesson_id,task_id,quiz_id,position FROM course_module_items WHERE module_id=? ORDER BY position,id LIMIT 501','i',[$item]);
     $snapshot=json_encode($data,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
-    bl_content_write($db,'INSERT INTO course_content_revisions(course_id,actor_id,kind,item_id,action,snapshot) VALUES(?,?,?,?,?,?)','iisiss',[$course,$actor,$kind,$item,$action,$snapshot]);
+    return bl_content_write($db,'INSERT INTO course_content_revisions(course_id,actor_id,kind,item_id,action,snapshot) VALUES(?,?,?,?,?,?)','iisiss',[$course,$actor,$kind,$item,$action,$snapshot]);
 }
 function bl_content_search_pattern(string $value): string {return '%'.strtr($value,['!'=>'!!','%'=>'!%','_'=>'!_']).'%';}
 function bl_content_list_sql(string $kind,string $state,string $sort): string {
@@ -89,20 +93,25 @@ function bl_content_duplicate_item(mysqli $db,int $sourceCourse,int $targetCours
     if($kind==='lesson'){
         $name=$rename?mb_substr($row['title'],0,247).' (copy)':$row['title'];
         $file=bl_content_copy_attachment($db,$kind,$row,$teacher,$files);
-        $new=bl_content_write($db,'INSERT INTO lessons(course_id,title,description,file_path,deadline,published,content_position) VALUES(?,?,?,?,?,0,?)','issssi',[$targetCourse,$name,$row['description'],$file,$row['deadline'],$row['content_position']]);
+        $new=bl_content_write($db,'INSERT INTO lessons(course_id,title,description,file_path,deadline,published,content_position,duration_minutes) VALUES(?,?,?,?,?,0,?,?)','issssii',[$targetCourse,$name,$row['description'],$file,$row['deadline'],$row['content_position'],$row['duration_minutes']]);
+        if ($sourceCourse===$targetCourse) {
+            $db->execute_query('INSERT INTO lesson_task_links (lesson_id,task_id) SELECT ?,task_id FROM lesson_task_links WHERE lesson_id=?',[$new,$id]);
+        }
     }elseif($kind==='task'){
         $name=$rename?mb_substr($row['task_name'],0,247).' (copy)':$row['task_name'];
         $file=bl_content_copy_attachment($db,$kind,$row,$teacher,$files);
-        $new=bl_content_write($db,'INSERT INTO tasks(course_id,task_name,description,file_path,task_deadline,total_score,published,content_position) VALUES(?,?,?,?,?,?,0,?)','issssii',[$targetCourse,$name,$row['description'],$file,$row['task_deadline'],$row['total_score'],$row['content_position']]);
+        $new=bl_content_write($db,'INSERT INTO tasks(course_id,task_name,description,file_path,task_deadline,total_score,published,content_position,duration_minutes) VALUES(?,?,?,?,?,?,0,?,?)','issssiii',[$targetCourse,$name,$row['description'],$file,$row['task_deadline'],$row['total_score'],$row['content_position'],$row['duration_minutes']]);
         foreach(bl_content_rows($db,'SELECT criteria_name,weight_percentage FROM grading_criteria WHERE task_id=?','i',[$id]) as $criteria)
             bl_content_write($db,'INSERT INTO grading_criteria(task_id,criteria_name,weight_percentage) VALUES(?,?,?)','isd',[$new,$criteria['criteria_name'],$criteria['weight_percentage']]);
     }elseif($kind==='quiz'){
         $name=$rename?mb_substr($row['title'],0,142).' (copy)':$row['title'];
         if((int)bl_content_rows($db,'SELECT COUNT(*) n FROM quizzes WHERE course_id=?','i',[$targetCourse])[0]['n']>=100)throw new DomainException('Quiz limit reached.');
-        $new=bl_content_write($db,'INSERT INTO quizzes(course_id,title,content_position) VALUES(?,?,?)','isi',[$targetCourse,$name,$row['content_position']]);
+        $new=bl_content_write($db,'INSERT INTO quizzes(course_id,title,content_position,deadline,duration_minutes) VALUES(?,?,?,?,?)','isisi',[$targetCourse,$name,$row['content_position'],$row['deadline'],$row['duration_minutes']]);
         foreach(bl_content_rows($db,'SELECT * FROM quiz_questions WHERE quiz_id=? ORDER BY id','i',[$id]) as $q){
-            $bank=$sourceCourse===$targetCourse?(int)$q['bank_id']:($bankMap[(int)$q['bank_id']]??null);
-            if(!$bank)throw new DomainException('Question bank reference is invalid.');
+            $bank = $q['bank_id'];
+            if ($bank !== null && $sourceCourse !== $targetCourse) {
+                $bank = $bankMap[(int)$bank] ?? throw new DomainException('Question bank reference is invalid.');
+            }
             bl_content_write($db,'INSERT INTO quiz_questions(quiz_id,bank_id,prompt,option_a,option_b,option_c,option_d,correct_option) VALUES(?,?,?,?,?,?,?,?)','iissssss',[$new,$bank,$q['prompt'],$q['option_a'],$q['option_b'],$q['option_c'],$q['option_d'],$q['correct_option']]);
         }
     }else{
@@ -131,6 +140,15 @@ function bl_content_copy_course(mysqli $db,array $source,int $teacher,array &$fi
         $items=bl_content_rows($db,"SELECT id FROM $table WHERE course_id=? ORDER BY id LIMIT 501",'i',[$old]);
         if(count($items)>500)throw new DomainException('Course exceeds copy limit.');
         foreach($items as $item){$id=(int)$item['id'];$map[$kind][$id]=bl_content_duplicate_item($db,$old,$new,$teacher,$kind,$id,$files,false,$bank);}
+    }
+    $links = $db->execute_query('SELECT link.lesson_id,link.task_id FROM lesson_task_links link
+        JOIN lessons l ON l.id=link.lesson_id WHERE l.course_id=?',[$old])->fetch_all(MYSQLI_ASSOC);
+    foreach ($links as $link) {
+        $lesson = $map['lesson'][(int)$link['lesson_id']] ?? null;
+        $task = $map['task'][(int)$link['task_id']] ?? null;
+        if (!$lesson || !$task) throw new DomainException('Linked task mapping is invalid.');
+        $db->execute_query('INSERT INTO lesson_task_links (lesson_id,task_id) VALUES (?,?)',[$lesson,$task]);
+        bl_content_revision($db,$new,$teacher,'lesson',$lesson,'copy_link');
     }
     $entries=bl_content_rows($db,'SELECT i.* FROM course_module_items i JOIN course_modules m ON m.id=i.module_id WHERE m.course_id=? ORDER BY i.id LIMIT 501','i',[$old]);
     if(count($entries)>500)throw new DomainException('Module organization exceeds copy limit.');
@@ -176,26 +194,20 @@ function bl_content_change(mysqli $db,int $course,int $teacher,string $action,ar
                 }elseif($action==='visibility'&&in_array($kind,['lesson','task','module'],true)){
                     $visible=bl_content_visibility($post['published']??null);
                     if(($post['confirm']??null)!=='1')throw new DomainException('Confirm publication change.');
+                    if ((int)$row['published']===$visible) {
+                        $db->commit();
+                        return $course;
+                    }
                     if(!$visible&&(($kind==='lesson'&&(bl_content_rows($db,'SELECT 1 FROM lesson_completion WHERE lesson_id=? LIMIT 1','i',[$id])||bl_content_rows($db,'SELECT 1 FROM grades WHERE lesson_id=? LIMIT 1','i',[$id])))||($kind==='task'&&($row['grade']!==null||bl_task_has_records($db,$id)))))throw new DomainException('Content with academic history cannot be returned to draft.');
                     bl_content_write($db,"UPDATE $table SET published=? WHERE id=? AND course_id=?",'iii',[$visible,$id,$course]);
-                    bl_content_revision($db,$course,$teacher,$kind,$id,$visible?'publish':'draft');
+                    $revision=bl_content_revision($db,$course,$teacher,$kind,$id,$visible?'publish':'draft');
+                    if ($visible && in_array($kind,['lesson','task'],true)) {
+                        bl_notice_course($db,$course,$kind,$id,"$kind:published:$id:$revision");
+                    }
                 }else throw new DomainException('Unknown content action.');
             }
         }
         $db->commit();return $course;
     }catch(Throwable $e){$db->rollback();foreach($files as [$key,$dir])bl_private_discard($key,$dir);throw $e;}
     finally{if($namedLock)$db->query("SELECT RELEASE_LOCK('bluelearn_course_codes')");}
-}
-function bl_content_task_status(mysqli $db,int $course,int $teacher,int $task,string $status): void {
-    if(!in_array($status,['locked','unlocked'],true))throw new DomainException('Invalid assignment status.');
-    $db->begin_transaction();try{
-        $row=bl_content_course($db,$course,$teacher,true);
-        if($row['archived_at']!==null)throw new DomainException('Restore this course before changing assignments.');
-        $item=bl_content_item($db,$course,'task',$task,true);
-        if($item['status']!==$status){
-            bl_content_write($db,'UPDATE tasks SET status=? WHERE id=? AND course_id=?','sii',[$status,$task,$course]);
-            bl_content_revision($db,$course,$teacher,'task',$task,'submission_status');
-        }
-        $db->commit();
-    }catch(Throwable $e){$db->rollback();throw $e;}
 }

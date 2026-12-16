@@ -59,9 +59,15 @@ Quiz scores are separate from course/final grades. Lesson completion is self-rep
 
 2. Start Apache and MySQL from the XAMPP Control Panel.
 
-3. Create a development database (for example, `lmsdb`) in phpMyAdmin and import [config/database/schema.sql](config/database/schema.sql) into the empty database.
+3. Create a development database (for example, `lmsdb`) in phpMyAdmin and import [config/database/schema.sql](config/database/schema.sql) into the empty database. **This is the only SQL file required for a fresh install.** It already includes migrations 001–010.
 
-   For an existing database, back it up and apply only outstanding migrations from [config/database/migrations](config/database/migrations), in numerical order. Do not reapply migrations already included in the consolidated schema.
+   For an existing database, back it up and apply only outstanding migrations from [config/database/migrations](config/database/migrations), in numerical order. If an earlier import stopped on a duplicate column, back up that database and retry the affected migration with the updated file. Migrations 003, 004, 005 and 010 add missing columns, indexes and constraints without replacing existing ones.
+
+   Apply migration 011 before deploying the submission review and notification pages to an existing installation. The migration adds four tables and can be rerun. Existing submissions, attachments, feedback, scores and enrollments stay in their original tables. Notices begin with new activity after rollout. Earlier submissions and feedback are available in Review submissions and My grades.
+
+   Apply migration 012 to add quiz deadlines, timed quiz starts, and estimated lesson and task durations. Existing quizzes keep their current availability unless a teacher sets a deadline.
+
+   Apply migration 013 to enable questions written directly in quiz drafts. Existing quiz questions and question bank references are preserved.
 
 4. Edit `config/local.php` using [config/local.example.php](config/local.example.php) as a reference. Set the database host, port, name, user and password. Configure SMTP with your own credentials if email verification and password recovery are required. Never commit the local configuration.
 
@@ -155,7 +161,7 @@ Do not post vulnerabilities containing sensitive information in public issues.
 
 ## Project status and licensing
 
-BlueLearn LMS is under active development. C2.1 adds the teacher content workspace, publication, revisions, safe duplication and course archiving. Existing installations require migration 010 before using the new build. C1.11 adds dependency locking, repository cleanup, access restrictions and regression checks. C1.11 dependency remediation uses the TCPDF 7 compatibility layer backed by tc-lib-pdf. The cloud dependency and synthetic-report checks are recorded in the [C1.11 audit](docs/C1_11_SYSTEM_AUDIT.md); XAMPP acceptance and SMTP delivery remain manual release gates.
+BlueLearn LMS is under active development. Teachers use Review submissions for task scores and feedback, Gradebook for final grades, and course Content for publication and editing. Students use My grades for submission receipts, scores, and feedback. C2.1 adds the teacher content workspace, publication, revisions, safe duplication and course archiving. Existing installations require migration 010 before using the new build. C1.11 adds dependency locking, repository cleanup, access restrictions and regression checks. C1.11 dependency remediation uses the TCPDF 7 compatibility layer backed by tc-lib-pdf. The cloud dependency and synthetic-report checks are recorded in the [C1.11 audit](docs/C1_11_SYSTEM_AUDIT.md); XAMPP acceptance and SMTP delivery remain manual release gates.
 
 No project-wide license is currently specified. Composer packages retain their published licenses. See [PHPMailer](https://packagist.org/packages/phpmailer/phpmailer) and [TCPDF](https://packagist.org/packages/tecnickcom/tcpdf).
 

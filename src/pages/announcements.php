@@ -4,6 +4,15 @@ bl_auth_session();
 require __DIR__ . '/connection.php';
 $me=bl_session_guard($conn);
 $method=$_SERVER['REQUEST_METHOD']??'';
+if ($method==='GET' && isset($_GET['announcement_id'])) {
+    $id=bl_course_id($_GET['announcement_id']);
+    $announcement=$conn->execute_query('SELECT title,content,created_at FROM announcements WHERE id=?',[$id])->fetch_assoc();
+    if (!$announcement) bl_course_abort(404,'Announcement unavailable.');
+    $teacher=$me['role']==='teacher';
+    $route='announcements.php';
+    require dirname(__DIR__).'/app/Views/AnnouncementDetail.php';
+    return;
+}
 if($me['role']!=='teacher'){
     if($method==='GET')bl_auth_redirect('home.php');
     bl_course_abort(403,'Only teachers can manage announcements.');
@@ -40,6 +49,7 @@ bl_teacher_page_start('announcements.php',$me['username'],'Announcements','Share
     <form method="post" action="announcements.php">
         <?php bl_teacher_csrf(); ?>
         <input type="hidden" name="announcement_action" value="create">
+        <input type="hidden" name="request_key" value="<?= bin2hex(random_bytes(16)) ?>">
         <div class="bl-field"><label for="new-title">Title</label><input id="new-title" name="title" maxlength="255" required></div>
         <div class="bl-field"><label for="new-content">Message</label><textarea id="new-content" name="content" rows="5" maxlength="12000" required></textarea></div>
         <button type="submit" class="bl-button" id="addAnnouncementBtn">Publish announcement</button>

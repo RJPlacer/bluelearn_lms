@@ -24,9 +24,12 @@ if ($role === 'teacher') {
     $fname = trim(bl_auth_post('fname')); $mname = trim(bl_auth_post('mname')); $lname = trim(bl_auth_post('lname'));
     $phone = preg_replace('/\s+/', '', trim(bl_auth_post('phone')));
     $birth = bl_auth_post('birth_date'); $gender = bl_auth_post('gender');
-    $age = filter_var(bl_auth_post('age'), FILTER_VALIDATE_INT, ['options'=>['min_range'=>1,'max_range'=>120]]);
+    $age = bl_age_from_birth_date($birth);
     foreach ([$fname, $mname, $lname] as $name) { if ($name === '' || strlen($name) > 50) { bl_reg_fail($form, 'Enter valid teacher name fields.'); } }
-    if (!$age || !bl_reg_birth_valid($birth) || !preg_match('/\A\+?[0-9]{7,15}\z/D', $phone) || !in_array($gender, ['Male','Female','N/A'], true)) {
+    if ($age === null || $age < 1 || $age > 120) {
+        bl_reg_fail($form, 'Enter a date of birth that gives an age between 1 and 120.');
+    }
+    if (!preg_match('/\A\+?[0-9]{7,15}\z/D', $phone) || !in_array($gender, ['Male','Female','N/A'], true)) {
         bl_reg_fail($form, 'Enter valid teacher personal information.');
     }
     // Preserve existing self-registration policy; production teacher approval is a separate phase.

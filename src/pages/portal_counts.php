@@ -36,6 +36,12 @@ if ($admin) {
     }
     if ($role === 'teacher') {
         require_once __DIR__.'/backend_security.php';
+        require_once dirname(__DIR__).'/app/Learning/SubmissionReview.php';
+        try {
+            $counts['reviews'] = bl_review_total($conn,(int)$me['id']);
+        } catch (mysqli_sql_exception $error) {
+            $counts['reviews'] = null;
+        }
         $counts['students'] = (int) $conn->execute_query(
             'SELECT COUNT(DISTINCT u.id)'.BL_BACKEND_DIRECTORY_SCOPE, [(int) $me['id']]
         )->fetch_row()[0];

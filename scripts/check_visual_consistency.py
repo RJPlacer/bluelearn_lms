@@ -30,12 +30,12 @@ for urls in by_role:
         assert (ROOT/"src/pages"/url.split("#")[0]).is_file(), url
 assert "teacher_courses.php" in by_role[0] and "student_enrolled_courses.php" in by_role[1]
 assert "admin_dashboard.php" in by_role[2] and "admin_dashboard.php" not in by_role[0] | by_role[1]
-assert "teacher_content.php" in by_role[0] if (ROOT/"src/pages/teacher_content.php").is_file() else "teacher_content.php" not in by_role[0]
+assert "review_submissions.php" in by_role[0] and "teacher_content.php" not in by_role[0]
 assert "student_enrolled_courses.php" not in by_role[0] and "teacher_courses.php" not in by_role[1]
 icons = ElementTree.parse(ROOT/"src/images/portal-icons.svg")
 icon_ids = {icon.get("id") for icon in icons.findall("{http://www.w3.org/2000/svg}symbol")}
 expected_badges = {
-    "teacher": {"messages", "notifications", "students", "announcements"},
+    "teacher": {"messages", "notifications", "students", "announcements", "reviews"},
     "student": {"messages", "notifications"},
     "admin": {"accounts"},
 }
@@ -60,16 +60,15 @@ dashboard = php(
 tool_cards = dict(re.findall(r'<a class="bl-card bl-tool-card" href="([^"]+)">(.*?)</a>', dashboard, re.S))
 expected_tool_icons = {
     "teacher_courses.php": "book-open", "view_students.php": "users",
-    "teacher_grade_courses.php": "graduation-cap", "grading_criteria.php": "sliders-horizontal",
+    "teacher_grade_courses.php": "graduation-cap", "review_submissions.php": "clipboard-list",
     "teacher_message.php": "message-square", "announcements.php": "megaphone",
-    "edit_customer_page.php": "list-filter",
 }
 assert tool_cards.keys() == expected_tool_icons.keys()
 for route, icon in expected_tool_icons.items():
     card = Markup(tool_cards[route])
     assert icon in icon_ids and card.attrs("use") == [{"href": "../images/portal-icons.svg#" + icon}]
     assert not card.attrs("img"), route
-print("PASS: all seven teaching tools use the shared portal symbols")
+print("PASS: all teaching tools use the shared portal symbols")
 
 for role in ("student","teacher","admin"):
     source=php("function bl_auth_csrf(){return 'fixture-token';} $loginRole="+json.dumps(role)+"; require 'src/app/Views/SignIn.php';")
@@ -104,22 +103,33 @@ for role, landing in (("student", "registration.php"), ("teacher", "teacher_regi
     assert fields["select_role"]["value"] == role and fields["csrf_token"]["value"] == "fixture-token"
     expected = {"username", "email", "password", "c_password", "select_role", "csrf_token"}
     if role == "teacher":
-        expected |= {"fname", "mname", "lname", "age", "gender", "birth_date", "phone"}
+        expected |= {"fname", "mname", "lname", "gender", "birth_date", "phone"}
+        age, = (field for field in doc.attrs("input") if field.get("id") == "age")
+        assert "readonly" in age and "name" not in age and "data-bl-age" in age
+        assert any(label.get("for") == "age" for label in doc.attrs("label"))
+        assert any(script.get("src") == "../js/birth-date-age.js" for script in doc.attrs("script"))
+    else:
+        assert not any(field.get("id") == "age" for field in doc.attrs("input"))
     assert fields.keys() == expected
     assert all(field["id"] in {label.get("for") for label in doc.attrs("label")} for field in fields.values() if field.get("type") != "hidden")
     assert "Registration.php" in (ROOT/"src/pages"/landing).read_text(encoding="utf-8")
 print("PASS: registration field names, role, CSRF and visible input labels")
 
-for name in ("PortalOverview","CourseWorkspace","Assessment","Messaging","AcademicCalendar","AssignmentFeedback","ResourceLibrary","Quizzes","StudentPlanner","StudentProgress","AdminDashboard","ReportsAnalytics","CourseModules","LearningNotifications","ContentWorkspace","AccountSettings","TeacherPage"):
+for name in ("PortalOverview","CourseWorkspace","Assessment","Messaging","AcademicCalendar","MyGrades","ResourceLibrary","Quizzes","StudentPlanner","StudentProgress","StudentTasks","AdminDashboard","ReportsAnalytics","CourseModules","LearningNotifications","ContentWorkspace","AccountSettings","TeacherPage"):
     path=ROOT/"src/app/Views"/(name+".php")
     if not path.exists():continue
     text=path.read_text(encoding="utf-8")
     assert "visual-system.css" in text and ("bl_visual_sidebar" in text or "LearningNavigation.php" in text),name
-for name in ("index","about","contact_us","forgot_password","student_forgot_password","rst_pass","student_rst_pass","reset_password","student_reset_password","verify_email","student_tasks" ,"create_new_stud_pass","admin_security"):
+for name in ("index","about","contact_us","forgot_password","student_forgot_password","rst_pass","student_rst_pass","reset_password","student_reset_password","verify_email","create_new_stud_pass","admin_security"):
     assert "visual-system.css" in (ROOT/"src/pages"/(name+".php")).read_text(encoding="utf-8"),name
-for name in ("announcements","view_students","teacher_grading","manage_tasks","create_new_password","edit_customer_page"):
+for name in ("announcements","view_students","create_new_password"):
     source=(ROOT/"src/pages"/(name+".php")).read_text(encoding="utf-8")
     assert "TeacherPage.php" in source and "bl_session_guard" in source and "bl_teacher_page_start" in source,name
+for controller, view in (("review_submissions", "SubmissionReview"), ("edit_task", "TaskEditor")):
+    route = (ROOT/"src/pages"/(controller+".php")).read_text(encoding="utf-8")
+    content = (ROOT/"src/app/Views"/(view+".php")).read_text(encoding="utf-8")
+    assert "bl_session_guard" in route and view+".php" in route
+    assert "TeacherPage.php" in content and "bl_teacher_page_start" in content
 print("PASS: modern, legacy, public, registration and recovery layout coverage")
 
 for role,route,photo,password in (
@@ -139,7 +149,10 @@ for role,route,photo,password in (
     inputs=doc.attrs("input")
     assert any(i.get("name")==photo and i.get("type")=="file" for i in inputs)
     assert sum(i.get("name")=="csrf_token" and i.get("value")=="fixture-token" for i in inputs)==2
-    assert all(any(i.get("name")==key and "disabled" in i for i in inputs) for key in ("fname","mname","lname","number","birth_date","age"))
+    assert all(any(i.get("name")==key and "disabled" in i for i in inputs) for key in ("fname","mname","lname","number","birth_date"))
+    age, = (field for field in inputs if field.get("id") == "age")
+    assert "readonly" in age and "name" not in age and "data-bl-age" in age
+    assert any(script.get("src") == "../js/birth-date-age.js" for script in doc.attrs("script"))
     assert not any(i.get("type")=="password" for i in inputs)
     assert any(a.get("href")==password for a in doc.attrs("a"))
     assert "&lt;Fixture&gt;" in source and "<Fixture>" not in source

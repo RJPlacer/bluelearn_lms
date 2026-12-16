@@ -12,18 +12,18 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 REFRESHED = (
-    "view_students.php", "announcements.php", "edit_customer_page.php",
-    "create_new_password.php", "manage_tasks.php", "teacher_grading.php",
+    "view_students.php", "announcements.php",
+    "create_new_password.php", "edit_task.php", "review_submissions.php",
 )
 ROUTES = [
     "teacher_home.php", "teacher_courses.php", "teacher_content.php?course_id=1",
     "teacher_modules.php?course_id=1", "teacher_resources.php",
-    "teacher_quizzes.php?course_id=1", "teacher_feedback.php",
-    "teacher_grade_courses.php", "grading_criteria.php", "view_students.php",
+    "teacher_quizzes.php?course_id=1", "review_submissions.php",
+    "teacher_grade_courses.php", "edit_task.php?task_id=1", "view_students.php",
     "teacher_calendar.php", "teacher_notifications.php", "teacher_message.php",
     "announcements.php", "teacher_account_settings.php",
-    "edit_customer_page.php", "create_new_password.php", "manage_tasks.php?course_id=1",
-    "teacher_grading.php?chosen_id=3", "teacher_grade.php?course_id=1",
+    "teacher_courses.php?preferences=1", "create_new_password.php", "teacher_content.php?course_id=1&editors=1",
+    "review_submissions.php?student_id=3", "teacher_grade.php?course_id=1",
     "grading_system.php?chosen_id=3&chosen_course=1", "edit_lesson.php?lesson_id=1",
 ]
 
@@ -33,7 +33,7 @@ def static_checks(php):
         assert contract in view, contract
     for route in REFRESHED:
         source = (ROOT / "src/pages" / route).read_text(encoding='utf-8')
-        assert "bl_session_guard" in source and "TeacherPage.php" in source
+        assert "bl_session_guard" in source and any(name in source for name in ("TeacherPage.php", "TaskEditor.php", "SubmissionReview.php"))
         subprocess.run([php, "-l", str(ROOT / "src/pages" / route)], check=True)
     subprocess.run([php, "-l", str(ROOT / "src/app/Views/TeacherPage.php")], check=True)
     if shutil.which("node"):
@@ -157,7 +157,7 @@ def browser_checks(php, mysql, port, user, chromium, screenshots):
                                 page.get_by_role("button",name="Save preferences").click()
                                 assert page.locator("#records_per_page").input_value()=="7"
                                 assert page.locator("#sort_order").input_value()=="DESC"
-                                page.goto(base+"manage_tasks.php?course_id=1")
+                                page.goto(base+"teacher_content.php?course_id=1&editors=1")
                                 page.locator(".update-btn").first.click()
                                 assert page.locator("#update_task").is_visible()
                                 assert page.locator("#edit_task_name").input_value()

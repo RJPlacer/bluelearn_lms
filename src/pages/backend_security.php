@@ -24,20 +24,20 @@ function bl_backend_text(array $input,string $key,$old,int $max): string {
 function bl_backend_profile_values(array $input,array $me): array {
     $out=[];
     foreach(['fname'=>50,'mname'=>50,'lname'=>50,'number'=>20] as $k=>$max)$out[$k]=bl_backend_text($input,$k,$me[$k],$max);
-    $age=$me['age'];
-    if(array_key_exists('age',$input)){
-        if(!is_string($input['age']) || !preg_match('/^\d{1,3}$/D',$input['age']) || (int)$input['age']>130)throw new InvalidArgumentException('Age must be between 0 and 130.');
-        $age=(int)$input['age'];
+    $date = $me['birth_date'];
+    $birthDateSubmitted = array_key_exists('birth_date', $input);
+    if ($birthDateSubmitted) {
+        $date = $input['birth_date'];
+        if (!is_string($date)) {
+            throw new InvalidArgumentException('Invalid birth date.');
+        }
     }
-    $out['age']=(int)$age;
-    $date=$me['birth_date'];
-    if(array_key_exists('birth_date',$input)){
-        $date=$input['birth_date'];
-        if(!is_string($date))throw new InvalidArgumentException('Invalid birth date.');
-        if($date==='')$date=null;
-        else { $d=DateTimeImmutable::createFromFormat('!Y-m-d',$date); if(!$d||$d->format('Y-m-d')!==$date||$date<'1900-01-01'||$date>date('Y-m-d'))throw new InvalidArgumentException('Invalid birth date.'); }
+    $age = bl_age_from_birth_date($date);
+    if ($birthDateSubmitted && $date !== '' && $age === null) {
+        throw new InvalidArgumentException('Invalid birth date.');
     }
-    $out['birth_date']=$date==='0000-00-00'?null:$date;
+    $out['birth_date'] = $age === null ? null : $date;
+    $out['age'] = $age ?? 0;
     $gender=$input['gender']??$me['gender'];
     if(!is_string($gender)||!in_array($gender,['Male','Female','N/A'],true))throw new InvalidArgumentException('Invalid gender.');
     $out['gender']=$gender;return $out;

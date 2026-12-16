@@ -2,7 +2,7 @@
 (() => {
     const edit = document.getElementById("edit_profile_btn");
     const form = document.getElementById("personal_info_form");
-    const fields = form.querySelectorAll("#personal_info_table input, #personal_info_table select");
+    const fields = form.querySelectorAll("#personal_info_table [name]");
     const save = document.getElementById("saveBtn");
     const status = document.getElementById("profile_edit_status");
     edit.addEventListener("click", () => {

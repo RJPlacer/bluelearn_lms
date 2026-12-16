@@ -9,7 +9,7 @@ function bl_visual_route_icon(string $label): string {
         'Overview'=>'layout-dashboard', 'Courses', 'My courses'=>'book-open',
         'Content management'=>'files', 'Learning paths'=>'list-tree', 'Learning resources'=>'folder-open',
         'Learning planner', 'Quizzes'=>'clipboard-list', 'Learning progress', 'Reports & analytics'=>'chart-column',
-        'Assignment feedback', 'Messages'=>'message-square', 'Grades', 'My grades'=>'graduation-cap',
+        'Assignment feedback', 'Messages'=>'message-square', 'Grades', 'Gradebook', 'My grades'=>'graduation-cap', 'Review submissions'=>'clipboard-list',
         'Grading criteria'=>'sliders-horizontal', 'Students', 'Accounts'=>'users',
         'Academic calendar'=>'calendar-days', 'Notifications'=>'bell', 'Announcements'=>'megaphone',
         'Account settings'=>'settings', 'Course list preferences'=>'list-filter', 'Change password'=>'key-round',
@@ -19,7 +19,7 @@ function bl_visual_route_icon(string $label): string {
 }
 function bl_visual_count_badge(string $label): string {
     $key=match($label) {
-        'Messages'=>'messages', 'Notifications'=>'notifications', 'Students'=>'students',
+        'Messages'=>'messages', 'Notifications'=>'notifications', 'Students'=>'students', 'Review submissions'=>'reviews',
         'Announcements'=>'announcements', 'Accounts'=>'accounts', default=>null,
     };
     return $key===null?'':'<span class="bl-v-count" data-bl-count="'.$key.'" data-bl-count-label="'.bl_visual_escape($label).'" aria-hidden="true" hidden></span>';
@@ -27,21 +27,20 @@ function bl_visual_count_badge(string $label): string {
 function bl_visual_groups(string $role): array {
     if($role==='teacher'){
         $courses=['teacher_courses.php'=>'Courses'];
-        if(is_file(dirname(__DIR__,2).'/pages/teacher_content.php'))$courses['teacher_content.php']='Content management';
         return ['Workspace'=>['teacher_home.php'=>'Overview']+$courses+['teacher_modules.php'=>'Learning paths','teacher_resources.php'=>'Learning resources'],
-            'Teaching'=>['teacher_quizzes.php'=>'Quizzes','teacher_feedback.php'=>'Assignment feedback','teacher_grade_courses.php'=>'Grades','grading_criteria.php'=>'Grading criteria','view_students.php'=>'Students'],
+            'Teaching'=>['teacher_quizzes.php'=>'Quizzes','review_submissions.php'=>'Review submissions','teacher_grade_courses.php'=>'Gradebook','view_students.php'=>'Students'],
             'School'=>['teacher_calendar.php'=>'Academic calendar','teacher_notifications.php'=>'Notifications','teacher_message.php'=>'Messages','announcements.php'=>'Announcements'],
-            'Account'=>['teacher_account_settings.php'=>'Account settings','edit_customer_page.php'=>'Course list preferences','create_new_password.php'=>'Change password','logout.php'=>'Sign out']];
+            'Account'=>['teacher_account_settings.php'=>'Account settings','create_new_password.php'=>'Change password','logout.php'=>'Sign out']];
     }
     if($role==='student')return ['Workspace'=>['home.php'=>'Overview','student_enrolled_courses.php'=>'My courses','student_planner.php'=>'Learning planner','student_modules.php'=>'Learning paths','student_resources.php'=>'Learning resources'],
-        'Learning'=>['student_progress.php'=>'Learning progress','student_quizzes.php'=>'Quizzes','student_feedback.php'=>'Assignment feedback','student_view_score.php'=>'My grades'],
+        'Learning'=>['student_progress.php'=>'Learning progress','student_quizzes.php'=>'Quizzes','student_view_score.php'=>'My grades'],
         'School'=>['student_calendar.php'=>'Academic calendar','student_notifications.php'=>'Notifications','message.php'=>'Messages'],
         'Account'=>['account_settings.php'=>'Account settings','create_new_stud_pass.php'=>'Change password','logout.php'=>'Sign out']];
     if($role==='admin')return ['Administration'=>['admin_dashboard.php'=>'Overview','admin_dashboard.php#accounts'=>'Accounts','admin_dashboard.php#appearance'=>'System appearance','admin_branding.php'=>'Logo & slideshow','admin_reports.php'=>'Reports & analytics'],'Website'=>['index.php'=>'Public website']];
     return [];
 }
 function bl_visual_active(string $route): string {
-    return ['manage_tasks.php'=>'teacher_courses.php','edit_lesson.php'=>'teacher_courses.php','student_tasks.php'=>'student_enrolled_courses.php',
+    return ['teacher_content.php'=>'teacher_courses.php','edit_customer_page.php'=>'teacher_courses.php','manage_tasks.php'=>'teacher_courses.php','edit_lesson.php'=>'teacher_courses.php','edit_task.php'=>'teacher_courses.php','student_tasks.php'=>'student_enrolled_courses.php',
         'teacher_messaging.php'=>'teacher_message.php','teacher_messaging_system.php'=>'teacher_message.php','messaging_system.php'=>'message.php','messaging.php'=>'message.php',
         'teacher_grading.php'=>'teacher_grade_courses.php','teacher_grade.php'=>'teacher_grade_courses.php','grading_system.php'=>'teacher_grade_courses.php'][$route]??$route;
 }

@@ -49,7 +49,13 @@ function bl_attachment_record(mysqli $conn,string $kind,int $id,array $me): ?arr
     } else { return null; }
     $st=$conn->prepare($sql); $st->bind_param('i',$id); $st->execute(); $row=$st->get_result()->fetch_assoc(); $st->close();
     if (!$row) return null;
-    if ($role==='teacher') { if ((int)$row['teacher_id']!==$uid) return null; }
+    if ($role==='teacher') {
+        if ((int)$row['teacher_id']!==$uid) return null;
+        if ($kind==='submission' && !$conn->execute_query(
+            'SELECT 1 FROM enrolled_course WHERE course_id=? AND user_id=? LIMIT 1',
+            [$row['course_id'],$row['user_id']]
+        )->fetch_row()) return null;
+    }
     else {
         if ($kind==='submission' && (int)$row['user_id']!==$uid) return null;
         if ($kind!=='submission' && (int)$row['published']!==1) return null;

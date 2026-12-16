@@ -21,6 +21,7 @@ unset($_SESSION['bl_profile_notice']);
     <link rel="stylesheet" href="../css/account-settings.css">
     <script src="../js/visual-system.js" defer></script>
     <script src="../js/profile-settings.js" defer></script>
+    <script src="../js/birth-date-age.js" defer></script>
 </head>
 <body class="bl-ui bl-portal bl-account-settings">
 <a class="bl-skip" href="#main">Skip to content</a>
@@ -76,12 +77,12 @@ unset($_SESSION['bl_profile_notice']);
                                     </div>
                                 <?php endforeach; ?>
                                 <div class="bl-field">
-                                    <label for="birth_date">Birth date</label>
+                                    <label for="birth_date">Date of birth</label>
                                     <input id="birth_date" name="birth_date" type="date" value="<?= $e($me['birth_date'] ?? '') ?>" min="1900-01-01" max="<?= date('Y-m-d') ?>" disabled>
                                 </div>
                                 <div class="bl-field">
                                     <label for="age">Age</label>
-                                    <input id="age" name="age" type="number" value="<?= $e($me['age'] ?? '') ?>" min="0" max="130" disabled>
+                                    <input id="age" type="text" value="<?= $e($me['age'] ?? '') ?>" placeholder="—" readonly data-bl-age>
                                 </div>
                                 <div class="bl-field">
                                     <label for="gender">Gender</label>

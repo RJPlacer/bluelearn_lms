@@ -161,16 +161,26 @@
 (() => {
   function poll(interval, callback) {
     let pending = false;
-    const run = async () => {
-      if (document.hidden || pending) return;
+    let queued = null;
+    const run = async (options = {}) => {
+      if (document.hidden) return;
+      if (pending) {
+        if (options.force || options.type === "visibilitychange") queued = options;
+        return;
+      }
       pending = true;
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
-      try { await callback(controller.signal); } catch {
+      try { await callback(controller.signal, options); } catch {
         // Keep the currently displayed information until the next successful request.
       } finally {
         clearTimeout(timeout);
         pending = false;
+        if (queued) {
+          const next = queued;
+          queued = null;
+          void run(next);
+        }
       }
     };
     setInterval(run, interval);
@@ -179,20 +189,22 @@
   }
 
   const badges = Array.from(document.querySelectorAll("[data-bl-count]"));
+  let updateCounts = () => {};
   if (badges.length) {
-    const updateCounts = poll(30000, async signal => {
+    updateCounts = poll(30000, async signal => {
       const response = await fetch("portal_counts.php", {
         signal, credentials: "same-origin", cache: "no-store", redirect: "error",
         headers: {"Accept": "application/json"}
       });
       if (!response.ok) return;
       const counts = await response.json();
-      const descriptions = {messages: "unread", notifications: "active", students: "total", announcements: "total", accounts: "total"};
+      const descriptions = {messages: "unread", notifications: "unread", reviews: "pending", students: "total", announcements: "total", accounts: "total"};
       badges.forEach(badge => {
         const key = badge.dataset.blCount;
         const label = badge.dataset.blCountLabel;
         const count = counts[key];
-        const hasCount = Number.isSafeInteger(count) && count > 0;
+        if (!Number.isSafeInteger(count)) return;
+        const hasCount = count > 0;
         badge.hidden = !hasCount;
         badge.textContent = hasCount ? (count > 99 ? "99+" : String(count)) : "";
         const link = badge.closest("a");
@@ -202,29 +214,161 @@
     updateCounts();
   }
 
-  const regions = Array.from(document.querySelectorAll("[data-bl-live][id]"));
-  if (!regions.length) return;
-  const refreshUrl = new URL(location.href);
-  refreshUrl.hash = "";
-  refreshUrl.searchParams.set("bl_live", "1");
+  document.addEventListener("change", event => {
+    if (event.target.matches(".bl-review-filters select[name=course_id]")) event.target.form.elements.task_id.value = "0";
+  });
+  const getRegions = () => Array.from(document.querySelectorAll("[data-bl-live][id]"));
+  if (!getRegions().length) return;
   const canRefresh = region => {
     if (region.contains(document.activeElement) || region.querySelector("details[open]")) return false;
+    if (Array.from(region.querySelectorAll('input[type="file"]')).some(input => input.files.length)) return false;
     const selection = document.getSelection();
     if (selection && !selection.isCollapsed && region.contains(selection.anchorNode)) return false;
     const history = region.querySelector("[data-bl-live-history]");
     return !history || history.scrollHeight - history.clientHeight - history.scrollTop <= 32;
   };
-  poll(document.querySelector(".bl-messaging") ? 15000 : 30000, async signal => {
-    if (!regions.some(canRefresh)) return;
+  const replace = (region, next) => {
+    const top = region.scrollTop;
+    const left = region.scrollLeft;
+    region.replaceChildren(...next.childNodes);
+    region.scrollTop = top;
+    region.scrollLeft = left;
+    const history = region.querySelector("[data-bl-live-history]");
+    if (history) history.scrollTop = history.scrollHeight;
+  };
+  let saving = false;
+  const refresh = poll(document.querySelector(".bl-messaging") ? 15000 : 30000, async (signal, options) => {
+    if (saving) return;
+    const current = location.href;
+    const refreshUrl = new URL(current);
+    refreshUrl.hash = "";
+    refreshUrl.searchParams.set("bl_live", "1");
     const response = await fetch(refreshUrl, {signal, credentials: "same-origin", cache: "no-store", redirect: "error"});
-    if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return;
+    if (saving || current !== location.href || !response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return;
     const updated = new DOMParser().parseFromString(await response.text(), "text/html");
-    regions.forEach(region => {
+    if (saving || current !== location.href) return;
+    getRegions().forEach(region => {
       const next = updated.getElementById(region.id);
-      if (!next?.hasAttribute("data-bl-live") || region.innerHTML === next.innerHTML || !canRefresh(region)) return;
-      region.replaceChildren(...next.childNodes);
-      const history = region.querySelector("[data-bl-live-history]");
-      if (history) history.scrollTop = history.scrollHeight;
+      if (!next?.hasAttribute("data-bl-live")) return;
+      const indicator = Array.from(document.querySelectorAll("[data-bl-refresh]")).find(button => button.dataset.blRefresh === region.id);
+      const changed = region.innerHTML !== next.innerHTML;
+      if (!changed) {
+        if (indicator) indicator.hidden = true;
+        return;
+      }
+      if (region.hasAttribute("data-bl-live-defer") && document.querySelector("[data-bl-review-open]") && !options.force) {
+        if (indicator) indicator.hidden = false;
+        return;
+      }
+      if (!canRefresh(region)) return;
+      replace(region, next);
+      if (indicator) indicator.hidden = true;
     });
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest("[data-bl-refresh]")) return;
+    updateCounts({force:true});
+    refresh({force:true});
+  });
+
+  document.addEventListener("submit", async event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches("[data-bl-submission-save], [data-bl-notice-read]")) return;
+    event.preventDefault();
+    if (saving) return;
+    const submission = form.hasAttribute("data-bl-submission-save");
+    const status = document.getElementById(submission ? "submission-save-status" : "notification-save-status");
+    const body = new FormData(form, event.submitter);
+    const button = event.submitter || form.querySelector("button");
+    if (submission) body.set("submit_task","1");
+    else body.set("action","read_all");
+    saving = true;
+    button.disabled = true;
+    let submitted = false;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), submission ? 120000 : 20000);
+    try {
+      const signal = controller.signal;
+      const response = await fetch(form.action, {
+        method:"POST", body, signal, credentials:"same-origin",
+        headers:{"Accept": submission ? "application/json" : "text/html"}
+      });
+      if (submission) {
+        const result = await response.json();
+        status.textContent = result.message;
+        if (!response.ok) return;
+        submitted = true;
+        const nextPage = new URL(form.action);
+        nextPage.searchParams.set("bl_live","1");
+        const refreshed = await fetch(nextPage,{signal,credentials:"same-origin",cache:"no-store",redirect:"error"});
+        const next = new DOMParser().parseFromString(await refreshed.text(),"text/html");
+        const card = document.getElementById("task-"+result.task_id);
+        const newCard = next.getElementById(card.id);
+        if (!refreshed.ok || !newCard) throw new Error("Submission saved, task card unavailable");
+        replace(card,newCard);
+        card.querySelector("h3")?.focus({preventScroll:true});
+      } else {
+        const next = new DOMParser().parseFromString(await response.text(),"text/html");
+        const list = document.getElementById("bl-live-notifications");
+        const newList = next.getElementById(list.id);
+        if (!response.ok || !response.redirected || !newList) throw new Error("Read request not confirmed");
+        replace(list,newList);
+        list.querySelector("[data-bl-notice-read] button")?.focus({preventScroll:true});
+        status.textContent = "Notifications marked as read.";
+      }
+    } catch {
+      status.textContent = submitted
+        ? "Submission received. Refresh the page to see your receipt."
+        : "Could not confirm the save. Check the latest information before retrying.";
+    } finally {
+      clearTimeout(timeout);
+      button.disabled = false;
+      saving = false;
+      updateCounts({force:true});
+      refresh({force:true});
+    }
+  });
+
+  document.addEventListener("submit", async event => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches("[data-bl-review-save]")) return;
+    event.preventDefault();
+    if (saving) return;
+    const body = new FormData(form, event.submitter);
+    const controls = Array.from(form.querySelectorAll("button,input,textarea")).filter(control => !control.disabled);
+    controls.forEach(control => { control.disabled = true; });
+    saving = true;
+    const status = document.getElementById("review-save-status");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(form.action, {method:"POST", body, signal:controller.signal, credentials:"same-origin"});
+      const updated = new DOMParser().parseFromString(await response.text(), "text/html");
+      if (response.status === 409) {
+        status.textContent = updated.querySelector(".bl-review-detail [role=alert]")?.textContent.trim() ??
+          "The review could not be saved.";
+        const reload = document.createElement("a");
+        reload.href = location.href;
+        reload.textContent = " Open saved review";
+        status.append(reload);
+        return;
+      }
+      const next = updated.getElementById("review-workspace");
+      const workspace = document.getElementById("review-workspace");
+      if (!response.ok || !next || !response.redirected) throw new Error("Unexpected save response");
+      history.replaceState(null,"",response.url);
+      replace(workspace,next);
+      const message = updated.getElementById("review-save-status")?.textContent.trim() || "Review saved.";
+      document.getElementById("review-save-status").textContent = message;
+      (workspace.querySelector("#review-detail-heading") || workspace.querySelector(".bl-review-filters input[name=q]"))?.focus({preventScroll:true});
+    } catch {
+      status.textContent = "Could not confirm the save. Your entries are still here. Check the saved review before retrying.";
+    } finally {
+      clearTimeout(timeout);
+      controls.forEach(control => { control.disabled = false; });
+      saving = false;
+      updateCounts({force:true});
+      refresh({force:true});
+    }
   });
 })();

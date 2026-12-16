@@ -13,7 +13,22 @@ $teacher_id=bl_auth_id('teacher');
 if (($_SERVER['REQUEST_METHOD']??'')==='POST') {
     bl_course_post();
     try {
-        if (isset($_POST['add_course'])) {
+        if (isset($_POST['save_preferences'])) {
+            $perPage=filter_var($_POST['records_per_page']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]]);
+            $order=bl_auth_post('sort_order');
+            if (!$perPage || !in_array($order,['ASC','DESC'],true)) bl_course_abort(400,'Invalid course list preferences.');
+            $conn->begin_transaction();
+            $conn->execute_query('SELECT id FROM users WHERE id=? FOR UPDATE',[$teacher_id]);
+            $existing=$conn->execute_query('SELECT id FROM pagination_settings WHERE teacher_id=? LIMIT 1',[$teacher_id])->fetch_row();
+            if ($existing) {
+                $conn->execute_query('UPDATE pagination_settings SET records_per_page=?,sort_order=? WHERE teacher_id=?',[$perPage,$order,$teacher_id]);
+            } else {
+                $conn->execute_query('INSERT INTO pagination_settings (teacher_id,records_per_page,sort_order) VALUES (?,?,?)',[$teacher_id,$perPage,$order]);
+            }
+            $conn->commit();
+            bl_course_notice('Course list preferences saved.');
+            bl_auth_redirect('teacher_courses.php?preferences=1#course-list-preferences');
+        } elseif (isset($_POST['add_course'])) {
             $name=bl_course_text('course_name',100); $desc=bl_course_text('course_description',255);
             // Existing schema has no unique code constraint. Serialize generation across requests.
             $lock=$conn->query("SELECT GET_LOCK('bluelearn_course_codes',5) AS acquired")->fetch_assoc();
@@ -30,14 +45,7 @@ if (($_SERVER['REQUEST_METHOD']??'')==='POST') {
             } finally { $conn->query("SELECT RELEASE_LOCK('bluelearn_course_codes')"); }
             bl_course_notice('Course added successfully.');
         } elseif (isset($_POST['update_course'])) {
-            $id=bl_course_id($_POST['id']??null); $conn->begin_transaction();
-            $old=bl_course_owner($conn,$id,$teacher_id,true);
-            $name=trim(bl_auth_post('course_name')); $desc=trim(bl_auth_post('course_description'));
-            if ($name==='') { $name=$old['course_name']; } else { $name=bl_course_text('course_name',100); }
-            if ($desc==='') { $desc=$old['course_description']; } else { $desc=bl_course_text('course_description',255); }
-            $stmt=$conn->prepare('UPDATE courses SET course_name=?,course_description=? WHERE id=? AND teacher_id=?'); $stmt->bind_param('ssii',$name,$desc,$id,$teacher_id); $stmt->execute(); $stmt->close();
-            $stmt=$conn->prepare('UPDATE enrolled_course SET course_name=?,course_desc=? WHERE course_id=? AND teacher_id=?'); $stmt->bind_param('ssii',$name,$desc,$id,$teacher_id); $stmt->execute(); $stmt->close(); bl_content_revision($conn,$id,$teacher_id,'course',$id,'metadata'); $conn->commit();
-            bl_course_notice('Course updated successfully.');
+            bl_course_abort(410,'Use Course options in the Content workspace.');
         } elseif (isset($_POST['delete_course'])) {
             $id=bl_course_id($_POST['id']??null); $conn->begin_transaction(); bl_course_owner($conn,$id,$teacher_id,true);
             // Avoid silent cascading deletion of academic records. Delete only empty courses.
@@ -49,40 +57,27 @@ if (($_SERVER['REQUEST_METHOD']??'')==='POST') {
     } catch (Throwable $e) { $conn->rollback(); error_log('BlueLearn: course operation failed'); bl_course_notice('Course operation could not be completed. Check the course details.'); }
     bl_auth_redirect('teacher_courses.php');
 }
-// Pagination variables
-$records_per_page = 3; // Number of courses per page
-$current_page = max(1, min(100000, (int)($_GET['page'] ?? 1))); // Current page number
-$offset = ($current_page - 1) * $records_per_page; // Offset for SQL query
+$settings = $conn->execute_query(
+    'SELECT records_per_page,sort_order FROM pagination_settings WHERE teacher_id=? LIMIT 1',[$teacher_id]
+)->fetch_assoc() ?? [];
+$records_per_page = max(1,min(100,(int)($settings['records_per_page']??3)));
+$sort_order = strtoupper((string)($settings['sort_order']??'ASC'))==='DESC'?'DESC':'ASC';
 
-// Fetch pagination settings for the logged-in teacher
-$settings_query = "SELECT records_per_page, sort_order FROM pagination_settings WHERE teacher_id = ?";
-$settings_stmt = $conn->prepare($settings_query);
-$settings_stmt->bind_param("i", $teacher_id);
-$settings_stmt->execute();
-$settings_result = $settings_stmt->get_result();
-$settings = $settings_result->fetch_assoc();
-
-$records_per_page = max(1, min(100, (int)($settings['records_per_page'] ?? 3))); // Default to 3 if not set
-$sort_order = strtoupper((string)($settings['sort_order'] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC'; // Default to ASC if not set
-$settings_stmt->close();
-$offset = ($current_page - 1) * $records_per_page;
-
-// Fetch total number of courses
-$total_courses_query = "SELECT COUNT(*) AS total FROM courses WHERE teacher_id = ?";
-$total_stmt = $conn->prepare($total_courses_query);
-$total_stmt->bind_param("i", $teacher_id);
-$total_stmt->execute();
-$total_result = $total_stmt->get_result();
-$total_courses = (int)$total_result->fetch_assoc()['total'];
-$current_page=bl_review_page($_GET['page']??null,$total_courses,$records_per_page);
-$offset=($current_page-1)*$records_per_page;
-
-// Fetch courses for the current page
-$query = "SELECT * FROM courses WHERE teacher_id = ? ORDER BY course_name $sort_order, id ASC LIMIT ? OFFSET ?";
-$stmt = $conn->prepare($query);
-$stmt->bind_param("iii", $teacher_id, $records_per_page, $offset);
-$stmt->execute();
-$result = $stmt->get_result();
+$catalog = is_string($_GET['catalog']??null) && in_array($_GET['catalog'],['all','active','archived'],true) ? $_GET['catalog'] : 'all';
+$search = is_string($_GET['q']??null) ? mb_substr(trim($_GET['q']),0,100) : '';
+$scope = " WHERE teacher_id=? AND course_name LIKE ? ESCAPE '!'".match ($catalog) {
+    'active'=>' AND archived_at IS NULL',
+    'archived'=>' AND archived_at IS NOT NULL',
+    default=>'',
+};
+$args = [$teacher_id,bl_content_search_pattern($search)];
+$total_courses = (int)$conn->execute_query('SELECT COUNT(*) FROM courses'.$scope,$args)->fetch_row()[0];
+$current_page = bl_review_page($_GET['page']??null,$total_courses,$records_per_page);
+$offset = ($current_page-1)*$records_per_page;
+$result = $conn->execute_query(
+    'SELECT * FROM courses'.$scope." ORDER BY course_name $sort_order,id LIMIT ? OFFSET ?",
+    [...$args,$records_per_page,$offset]
+);
 
 // Collect courses into an array
 $courses = [];
@@ -90,8 +85,6 @@ while ($row = $result->fetch_assoc()) {
     $courses[] = $row;
 }
 
-$total_stmt->close();
-$stmt->close();
 $conn->close();
 
 // Calculate total pages

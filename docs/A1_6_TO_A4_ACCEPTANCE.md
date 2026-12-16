@@ -21,7 +21,7 @@ CLI diagnostics verify schema column presence only, not all constraints or live 
 ## Manual acceptance (use disposable local test accounts and dummy files)
 - Login/logout: teacher, student and administrator; denied role switches, invalid CSRF, expired sessions and blocked users.
 - Registration/recovery: verified account, expired/replayed tokens, role separation, no email/username leakage.
-- Courses/lessons/tasks: two teachers, two courses, two students with different enrollments; verify ownership, enrollment, locked tasks, deadlines and duplicate submission prevention.
+- Courses/lessons/tasks: two teachers, two courses, two students with different enrollments; verify ownership, enrollment, task publication, deadlines and duplicate submission prevention.
 - Grades: valid scores, out-of-range scores, incomplete and ambiguous results; verify no cross-course or cross-student data.
 - Messaging: only eligible peers, cross-role and XSS checks; announcements: owner edit/delete and legacy read-only.
 - Files: valid and invalid formats, direct HTTP access denied (403), unauthorized attachment ID rejected, authenticated downloads work, no upload of executable content, storage remains inside project. Test `storage/private` and legacy academic directories with harmless unique dummy files and delete only those test files afterward.

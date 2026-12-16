@@ -15,10 +15,6 @@ function bl_reg_credentials(string $username, string $email): bool {
     return $username !== '' && strlen($username) <= 50 && !str_contains($username, "\0")
         && strlen($email) <= 50 && filter_var($email, FILTER_VALIDATE_EMAIL);
 }
-function bl_reg_birth_valid(string $s): bool {
-    if (!preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/D', $s, $m)) { return false; }
-    return checkdate((int)$m[2], (int)$m[3], (int)$m[1]) && $s <= date('Y-m-d') && $s >= '1900-01-01';
-}
 function bl_reg_resend(mysqli $conn, string $username, string $email): void {
     if (time() - (int)($_SESSION['bl_reg_last_resend'] ?? 0) < 60) { return; }
     $_SESSION['bl_reg_last_resend'] = time();

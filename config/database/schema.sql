@@ -433,7 +433,7 @@ CREATE TABLE IF NOT EXISTS quizzes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 CREATE TABLE IF NOT EXISTS quiz_questions (
  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
- quiz_id INT NOT NULL, bank_id INT NOT NULL,
+ quiz_id INT NOT NULL, bank_id INT NULL DEFAULT NULL,
  prompt VARCHAR(1000) NOT NULL,
  option_a VARCHAR(500) NOT NULL, option_b VARCHAR(500) NOT NULL,
  option_c VARCHAR(500) NOT NULL, option_d VARCHAR(500) NOT NULL,
@@ -515,4 +515,91 @@ CREATE TABLE course_content_revisions (
  snapshot LONGTEXT NOT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY bl_ccr_history (course_id,kind,item_id,id),
  CONSTRAINT bl_ccr_course FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Additive and safe to rerun. Existing academic records are unchanged.
+CREATE TABLE IF NOT EXISTS submission_review_versions (
+    submission_id INT NOT NULL PRIMARY KEY,
+    version INT UNSIGNED NOT NULL,
+    FOREIGN KEY (submission_id) REFERENCES task_submissions(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS portal_notices (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    recipient_id INT NOT NULL,
+    course_id INT NULL,
+    kind VARCHAR(30) NOT NULL,
+    item_id INT NOT NULL,
+    event_key VARCHAR(100) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at DATETIME NULL,
+    UNIQUE KEY uq_portal_notice_event (recipient_id, event_key),
+    KEY ix_portal_notice_inbox (recipient_id, read_at, id),
+    FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS lesson_task_links (
+    lesson_id INT NOT NULL PRIMARY KEY,
+    task_id INT NOT NULL,
+    FOREIGN KEY (lesson_id) REFERENCES lessons(id) ON DELETE CASCADE,
+    FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS portal_save_requests (
+    actor_id INT NOT NULL,
+    action_name VARCHAR(24) NOT NULL,
+    request_key CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (actor_id, action_name, request_key),
+    FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Optional quiz deadlines and time limits, and estimated activity durations.
+
+SET @bluelearn_alter = CONCAT_WS(', ',
+  IF(EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'quizzes'
+      AND COLUMN_NAME = 'deadline'),
+    NULL, 'ADD COLUMN deadline DATETIME NULL'),
+  IF(EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'quizzes'
+      AND COLUMN_NAME = 'duration_minutes'),
+    NULL, 'ADD COLUMN duration_minutes SMALLINT UNSIGNED NULL')
+);
+SET @bluelearn_ddl = IF(@bluelearn_alter = '', 'DO 0', CONCAT('ALTER TABLE quizzes ', @bluelearn_alter));
+PREPARE bluelearn_migration FROM @bluelearn_ddl;
+EXECUTE bluelearn_migration;
+DEALLOCATE PREPARE bluelearn_migration;
+
+SET @bluelearn_alter = CONCAT_WS(', ',
+  IF(EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'lessons'
+      AND COLUMN_NAME = 'duration_minutes'),
+    NULL, 'ADD COLUMN duration_minutes SMALLINT UNSIGNED NULL')
+);
+SET @bluelearn_ddl = IF(@bluelearn_alter = '', 'DO 0', CONCAT('ALTER TABLE lessons ', @bluelearn_alter));
+PREPARE bluelearn_migration FROM @bluelearn_ddl;
+EXECUTE bluelearn_migration;
+DEALLOCATE PREPARE bluelearn_migration;
+
+SET @bluelearn_alter = CONCAT_WS(', ',
+  IF(EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tasks'
+      AND COLUMN_NAME = 'duration_minutes'),
+    NULL, 'ADD COLUMN duration_minutes SMALLINT UNSIGNED NULL')
+);
+SET @bluelearn_ddl = IF(@bluelearn_alter = '', 'DO 0', CONCAT('ALTER TABLE tasks ', @bluelearn_alter));
+PREPARE bluelearn_migration FROM @bluelearn_ddl;
+EXECUTE bluelearn_migration;
+DEALLOCATE PREPARE bluelearn_migration;
+
+CREATE TABLE IF NOT EXISTS quiz_timed_starts (
+    quiz_id INT NOT NULL,
+    user_id INT NOT NULL,
+    expires_at DATETIME NOT NULL,
+    PRIMARY KEY (quiz_id,user_id),
+    KEY bl_qts_student (user_id),
+    CONSTRAINT bl_qts_quiz FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE,
+    CONSTRAINT bl_qts_student FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

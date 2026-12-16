@@ -20,6 +20,7 @@ unset($_SESSION['bl_reg_notice']);
     <link rel="stylesheet" href="../css/visual-system.css">
     <link rel="stylesheet" href="../css/registration.css">
     <script src="../js/account-entry.js" defer></script>
+    <?php if ($teacher): ?><script src="../js/birth-date-age.js" defer></script><?php endif; ?>
 </head>
 <body class="bl-ui bl-account-entry">
 <a class="bl-skip" href="#main">Skip to registration</a>
@@ -42,9 +43,9 @@ unset($_SESSION['bl_reg_notice']);
                         <div class="bl-field"><label for="fname">First name</label><input id="fname" name="fname" autocomplete="given-name" maxlength="50" required></div>
                         <div class="bl-field"><label for="mname">Middle name</label><input id="mname" name="mname" autocomplete="additional-name" maxlength="50" required></div>
                         <div class="bl-field"><label for="lname">Last name</label><input id="lname" name="lname" autocomplete="family-name" maxlength="50" required></div>
-                        <div class="bl-field"><label for="age">Age</label><input id="age" name="age" type="number" min="1" max="120" inputmode="numeric" required></div>
-                        <div class="bl-field"><label for="gender">Sex</label><select id="gender" name="gender"><option value="N/A">Prefer not to say</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
                         <div class="bl-field"><label for="birth_date">Date of birth</label><input id="birth_date" name="birth_date" type="date" autocomplete="bday" min="1900-01-01" max="<?= date('Y-m-d') ?>" required></div>
+                        <div class="bl-field"><label for="age">Age</label><input id="age" type="text" placeholder="—" readonly data-bl-age></div>
+                        <div class="bl-field"><label for="gender">Sex</label><select id="gender" name="gender"><option value="N/A">Prefer not to say</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
                         <div class="bl-field bl-entry-span"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" autocomplete="tel" pattern="\+?(?:[0-9] *){7,15}" aria-describedby="phone-hint" required><small id="phone-hint" class="bl-muted">Enter 7 to 15 digits. An initial + and spaces are allowed.</small></div>
                     </div>
                 </fieldset>

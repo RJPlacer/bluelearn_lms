@@ -16,7 +16,7 @@ db.execute('ALTER TABLE tasks ADD COLUMN published INT DEFAULT 1')
 def query(role,kind,uid,pattern='%',offset=0):
     return db.execute(queries[role+'-'+kind],[uid]*(2 if kind=='all' else 1)+[pattern,pattern,offset]).fetchall()
 for role,uid in [('student',1),('teacher',10)]:
-    rows=query(role,'all',uid);assert len(rows)==2 and rows[0][0]=='task' and rows[0][-1]=='locked' and all(r[2]==1 and len(r)==7 for r in rows)
+    rows=query(role,'all',uid);assert len(rows)==2 and rows[0][0]=='task' and all(r[2]==1 and len(r)==6 for r in rows)
     assert len(query(role,'lesson',uid))==1 and len(query(role,'task',uid))==1
     assert len(query(role,'all',uid,'%100!%%'))==1 and len(query(role,'all',uid,'%Math%'))==2
     assert not query(role,'all',999)
@@ -26,7 +26,7 @@ first=query('student','all',1);second=query('student','all',1,offset=24);assert 
 assert 'file_path' not in [d[0] for d in db.execute(queries['student-all'],[1,1,'%','%',0]).description]
 print('PASS: scoped resource queries, filters, literal search, duplicate enrollment, paging, no storage paths in result')
 view=str(root/'src/app/Views/ResourceLibrary.php')
-render='''$resourceRole='student';$me=['role'=>'student','username'=>'<script>x</script>'];$kind='all';$search='"<x>'; $page=1;$resources=['rows'=>[['kind'=>'lesson','item_id'=>7,'course_id'=>1,'course_name'=>'<img src=x>','title'=>'<script>alert(1)</script>','created_at'=>'2026-01-01','task_status'=>null]],'more'=>true];require $argv[1];'''
+render='''$resourceRole='student';$me=['role'=>'student','username'=>'<script>x</script>'];$kind='all';$search='"<x>'; $page=1;$resources=['rows'=>[['kind'=>'lesson','item_id'=>7,'course_id'=>1,'course_name'=>'<img src=x>','title'=>'<script>alert(1)</script>','created_at'=>'2026-01-01']],'more'=>true];require $argv[1];'''
 html=subprocess.check_output([a.php,'-r',render,view],text=True)
 assert '<script>alert(1)</script>' not in html and '&lt;script&gt;alert(1)&lt;/script&gt;' in html and 'download_attachment.php?kind=lesson&amp;id=7' in html and 'teacher_resources.php' not in html and 'page=2' in html
 print('PASS: escaped resource rendering, authorized-route link shape and pagination link')

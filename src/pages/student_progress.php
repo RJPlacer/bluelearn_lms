@@ -16,6 +16,11 @@ if($method==='POST'){
     try {bl_progress_set($conn,$student,$course,$lesson,$action==='complete');$_SESSION['bl_progress_notice']=$action==='complete'?'Lesson marked complete.':'Completion removed.';}
     catch(DomainException $e){bl_course_abort(403,'Lesson unavailable in your enrolled course.');}
     catch(Throwable $e){error_log('BlueLearn: lesson progress update failed');bl_course_abort(503,'Progress unavailable. Confirm migration 006 is installed.');}
+    if (($_POST['return_to_course']??null)==='1') {
+        bl_course_notice($_SESSION['bl_progress_notice']);
+        unset($_SESSION['bl_progress_notice']);
+        bl_auth_redirect('student_tasks.php?course_id='.$course.'#lesson-'.$lesson);
+    }
     bl_auth_redirect('student_progress.php?'.http_build_query(['course_id'=>$course,'page'=>$page]));
 }
 $notice=$_SESSION['bl_progress_notice']??'';unset($_SESSION['bl_progress_notice']);

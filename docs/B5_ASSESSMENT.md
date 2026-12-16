@@ -7,7 +7,7 @@ Five protected pages adopt the B1–B4 visual system: course gradebook selection
 - Open Grades as a teacher; select an owned course and an enrolled student; verify foreign course/student IDs are rejected.
 - Test an empty course, a pending submission, a score of zero, the maximum score, and a score outside the permitted range. Check duplicate submissions and invalid stored scores require review.
 - Download a permitted submission; reject a different teacher's submission. Verify stored final grade is unchanged until explicit save; confirm the policy and send email only for an eligible saved grade.
-- Open grading criteria; test 100% total, invalid totals, one and multiple criteria, and locked tasks. Do not edit production grades for testing.
+- Open grading criteria; test 100% total, invalid totals, one and multiple criteria, and read-only criteria on tasks with academic records. Do not edit production grades for testing.
 - Sign in as a student; ensure only their task results appear and zero is not confused with a missing score.
 - At desktop and 375px widths, verify sidebar navigation, visible focus, scrollable tables, and no clipped forms.
 - Run existing security_contracts.php and check_http.py; run the corrected check_frontend.py. This batch has no database migration.
